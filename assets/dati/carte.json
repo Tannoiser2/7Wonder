@@ -1,0 +1,2226 @@
+{
+"carte": {
+"deposito": {
+"nome": "Deposito di legname",
+"en": "Lumber Yard",
+"era": 1,
+"col": "marrone",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"W"
+]
+],
+"da": [],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"cavapietra": {
+"nome": "Cava di pietra",
+"en": "Stone Pit",
+"era": 1,
+"col": "marrone",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"S"
+]
+],
+"da": [],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"pozza": {
+"nome": "Pozza d'argilla",
+"en": "Clay Pool",
+"era": 1,
+"col": "marrone",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"C"
+]
+],
+"da": [],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"filone": {
+"nome": "Filone",
+"en": "Ore Vein",
+"era": 1,
+"col": "marrone",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"O"
+]
+],
+"da": [],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"piantagione": {
+"nome": "Piantagione",
+"en": "Tree Farm",
+"era": 1,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"W/C"
+]
+],
+"da": [],
+"gioc": [
+6
+],
+"esp": "base"
+},
+"scavo": {
+"nome": "Scavo",
+"en": "Excavation",
+"era": 1,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"S/C"
+]
+],
+"da": [],
+"gioc": [
+4
+],
+"esp": "base"
+},
+"fossa": {
+"nome": "Fossa d'argilla",
+"en": "Clay Pit",
+"era": 1,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"C/O"
+]
+],
+"da": [],
+"gioc": [
+3
+],
+"esp": "base"
+},
+"legnaia": {
+"nome": "Legnaia",
+"en": "Timber Yard",
+"era": 1,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"S/W"
+]
+],
+"da": [],
+"gioc": [
+3
+],
+"esp": "base"
+},
+"grotta": {
+"nome": "Grotta nel bosco",
+"en": "Forest Cave",
+"era": 1,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"W/O"
+]
+],
+"da": [],
+"gioc": [
+5
+],
+"esp": "base"
+},
+"miniera": {
+"nome": "Miniera",
+"en": "Mine",
+"era": 1,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"S/O"
+]
+],
+"da": [],
+"gioc": [
+6
+],
+"esp": "base"
+},
+"telaio": {
+"nome": "Telaio",
+"en": "Loom",
+"era": 1,
+"col": "grigio",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"L"
+]
+],
+"da": [],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"vetreria": {
+"nome": "Vetreria",
+"en": "Glassworks",
+"era": 1,
+"col": "grigio",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"G"
+]
+],
+"da": [],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"torchio": {
+"nome": "Torchio",
+"en": "Press",
+"era": 1,
+"col": "grigio",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"P"
+]
+],
+"da": [],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"pegni": {
+"nome": "Banco dei pegni",
+"en": "Pawnshop",
+"era": 1,
+"col": "blu",
+"m": 0,
+"r": "",
+"eff": [
+[
+"pv",
+3
+]
+],
+"da": [],
+"gioc": [
+4,
+7
+],
+"esp": "base"
+},
+"terme": {
+"nome": "Terme",
+"en": "Baths",
+"era": 1,
+"col": "blu",
+"m": 0,
+"r": "S",
+"eff": [
+[
+"pv",
+3
+]
+],
+"da": [],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"altare": {
+"nome": "Altare",
+"en": "Altar",
+"era": 1,
+"col": "blu",
+"m": 0,
+"r": "",
+"eff": [
+[
+"pv",
+2
+]
+],
+"da": [],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"teatro": {
+"nome": "Teatro",
+"en": "Theater",
+"era": 1,
+"col": "blu",
+"m": 0,
+"r": "",
+"eff": [
+[
+"pv",
+2
+]
+],
+"da": [],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"taverna": {
+"nome": "Taverna",
+"en": "Tavern",
+"era": 1,
+"col": "giallo",
+"m": 0,
+"r": "",
+"eff": [
+[
+"monete",
+5
+]
+],
+"da": [],
+"gioc": [
+4,
+5,
+7
+],
+"esp": "base"
+},
+"emporio_est": {
+"nome": "Emporio orientale",
+"en": "East Trading Post",
+"era": 1,
+"col": "giallo",
+"m": 0,
+"r": "",
+"eff": [
+[
+"comm",
+"grezze",
+"dx"
+]
+],
+"da": [],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"emporio_ovest": {
+"nome": "Emporio occidentale",
+"en": "West Trading Post",
+"era": 1,
+"col": "giallo",
+"m": 0,
+"r": "",
+"eff": [
+[
+"comm",
+"grezze",
+"sx"
+]
+],
+"da": [],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"mercato": {
+"nome": "Mercato",
+"en": "Marketplace",
+"era": 1,
+"col": "giallo",
+"m": 0,
+"r": "",
+"eff": [
+[
+"comm",
+"lavorate",
+"sd"
+]
+],
+"da": [],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"palizzata": {
+"nome": "Palizzata",
+"en": "Stockade",
+"era": 1,
+"col": "rosso",
+"m": 0,
+"r": "W",
+"eff": [
+[
+"scudi",
+1
+]
+],
+"da": [],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"caserma": {
+"nome": "Caserma",
+"en": "Barracks",
+"era": 1,
+"col": "rosso",
+"m": 0,
+"r": "O",
+"eff": [
+[
+"scudi",
+1
+]
+],
+"da": [],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"torre": {
+"nome": "Torre di guardia",
+"en": "Guard Tower",
+"era": 1,
+"col": "rosso",
+"m": 0,
+"r": "C",
+"eff": [
+[
+"scudi",
+1
+]
+],
+"da": [],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"speziale": {
+"nome": "Speziale",
+"en": "Apothecary",
+"era": 1,
+"col": "verde",
+"m": 0,
+"r": "L",
+"eff": [
+[
+"sci",
+"co"
+]
+],
+"da": [],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"officina": {
+"nome": "Officina",
+"en": "Workshop",
+"era": 1,
+"col": "verde",
+"m": 0,
+"r": "G",
+"eff": [
+[
+"sci",
+"in"
+]
+],
+"da": [],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"scrittoio": {
+"nome": "Scrittoio",
+"en": "Scriptorium",
+"era": 1,
+"col": "verde",
+"m": 0,
+"r": "P",
+"eff": [
+[
+"sci",
+"ta"
+]
+],
+"da": [],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"segheria": {
+"nome": "Segheria",
+"en": "Sawmill",
+"era": 2,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"W"
+],
+[
+"prod",
+"W"
+]
+],
+"da": [],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"cava": {
+"nome": "Cava",
+"en": "Quarry",
+"era": 2,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"S"
+],
+[
+"prod",
+"S"
+]
+],
+"da": [],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"fornace": {
+"nome": "Fornace",
+"en": "Brickyard",
+"era": 2,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"C"
+],
+[
+"prod",
+"C"
+]
+],
+"da": [],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"fonderia": {
+"nome": "Fonderia",
+"en": "Foundry",
+"era": 2,
+"col": "marrone",
+"m": 1,
+"r": "",
+"eff": [
+[
+"prod",
+"O"
+],
+[
+"prod",
+"O"
+]
+],
+"da": [],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"telaio2": {
+"nome": "Telaio",
+"en": "Loom",
+"era": 2,
+"col": "grigio",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"L"
+]
+],
+"da": [],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"vetreria2": {
+"nome": "Vetreria",
+"en": "Glassworks",
+"era": 2,
+"col": "grigio",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"G"
+]
+],
+"da": [],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"torchio2": {
+"nome": "Torchio",
+"en": "Press",
+"era": 2,
+"col": "grigio",
+"m": 0,
+"r": "",
+"eff": [
+[
+"prod",
+"P"
+]
+],
+"da": [],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"acquedotto": {
+"nome": "Acquedotto",
+"en": "Aqueduct",
+"era": 2,
+"col": "blu",
+"m": 0,
+"r": "SSS",
+"eff": [
+[
+"pv",
+5
+]
+],
+"da": [
+"terme"
+],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"tempio": {
+"nome": "Tempio",
+"en": "Temple",
+"era": 2,
+"col": "blu",
+"m": 0,
+"r": "WCG",
+"eff": [
+[
+"pv",
+3
+]
+],
+"da": [
+"altare"
+],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"statua": {
+"nome": "Statua",
+"en": "Statue",
+"era": 2,
+"col": "blu",
+"m": 0,
+"r": "WOO",
+"eff": [
+[
+"pv",
+4
+]
+],
+"da": [
+"teatro"
+],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"tribunale": {
+"nome": "Tribunale",
+"en": "Courthouse",
+"era": 2,
+"col": "blu",
+"m": 0,
+"r": "CCL",
+"eff": [
+[
+"pv",
+4
+]
+],
+"da": [
+"scrittoio"
+],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"foro": {
+"nome": "Foro",
+"en": "Forum",
+"era": 2,
+"col": "giallo",
+"m": 0,
+"r": "CC",
+"eff": [
+[
+"prod",
+"G/L/P",
+"no"
+]
+],
+"da": [
+"emporio_est",
+"emporio_ovest"
+],
+"gioc": [
+3,
+6,
+7
+],
+"esp": "base"
+},
+"caravanserraglio": {
+"nome": "Caravanserraglio",
+"en": "Caravansery",
+"era": 2,
+"col": "giallo",
+"m": 0,
+"r": "WW",
+"eff": [
+[
+"prod",
+"W/S/O/C",
+"no"
+]
+],
+"da": [
+"mercato"
+],
+"gioc": [
+3,
+5,
+6
+],
+"esp": "base"
+},
+"vigneto": {
+"nome": "Vigneto",
+"en": "Vineyard",
+"era": 2,
+"col": "giallo",
+"m": 0,
+"r": "",
+"eff": [
+[
+"monete_per",
+"marrone",
+[
+"sx",
+"io",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"bazar": {
+"nome": "Bazar",
+"en": "Bazar",
+"era": 2,
+"col": "giallo",
+"m": 0,
+"r": "",
+"eff": [
+[
+"monete_per",
+"grigio",
+[
+"sx",
+"io",
+"dx"
+],
+2
+]
+],
+"da": [],
+"gioc": [
+4,
+7
+],
+"esp": "base"
+},
+"mura": {
+"nome": "Mura",
+"en": "Walls",
+"era": 2,
+"col": "rosso",
+"m": 0,
+"r": "SSS",
+"eff": [
+[
+"scudi",
+2
+]
+],
+"da": [],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"addestramento": {
+"nome": "Campo d'addestramento",
+"en": "Training Ground",
+"era": 2,
+"col": "rosso",
+"m": 0,
+"r": "WOO",
+"eff": [
+[
+"scudi",
+2
+]
+],
+"da": [],
+"gioc": [
+4,
+6,
+7
+],
+"esp": "base"
+},
+"scuderie": {
+"nome": "Scuderie",
+"en": "Stables",
+"era": 2,
+"col": "rosso",
+"m": 0,
+"r": "WCO",
+"eff": [
+[
+"scudi",
+2
+]
+],
+"da": [
+"speziale"
+],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"poligono": {
+"nome": "Poligono di tiro",
+"en": "Archery Range",
+"era": 2,
+"col": "rosso",
+"m": 0,
+"r": "WWO",
+"eff": [
+[
+"scudi",
+2
+]
+],
+"da": [
+"officina"
+],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"dispensario": {
+"nome": "Dispensario",
+"en": "Dispensary",
+"era": 2,
+"col": "verde",
+"m": 0,
+"r": "OOG",
+"eff": [
+[
+"sci",
+"co"
+]
+],
+"da": [
+"speziale"
+],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"laboratorio": {
+"nome": "Laboratorio",
+"en": "Laboratory",
+"era": 2,
+"col": "verde",
+"m": 0,
+"r": "CCP",
+"eff": [
+[
+"sci",
+"in"
+]
+],
+"da": [
+"officina"
+],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"biblioteca": {
+"nome": "Biblioteca",
+"en": "Library",
+"era": 2,
+"col": "verde",
+"m": 0,
+"r": "SSL",
+"eff": [
+[
+"sci",
+"ta"
+]
+],
+"da": [
+"scrittoio"
+],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"scuola": {
+"nome": "Scuola",
+"en": "School",
+"era": 2,
+"col": "verde",
+"m": 0,
+"r": "WP",
+"eff": [
+[
+"sci",
+"ta"
+]
+],
+"da": [],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"pantheon": {
+"nome": "Pantheon",
+"en": "Pantheon",
+"era": 3,
+"col": "blu",
+"m": 0,
+"r": "CCOGPL",
+"eff": [
+[
+"pv",
+7
+]
+],
+"da": [
+"tempio"
+],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"giardini": {
+"nome": "Giardini",
+"en": "Gardens",
+"era": 3,
+"col": "blu",
+"m": 0,
+"r": "CCW",
+"eff": [
+[
+"pv",
+5
+]
+],
+"da": [
+"statua"
+],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"municipio": {
+"nome": "Municipio",
+"en": "Town Hall",
+"era": 3,
+"col": "blu",
+"m": 0,
+"r": "SSOG",
+"eff": [
+[
+"pv",
+6
+]
+],
+"da": [],
+"gioc": [
+3,
+5,
+6
+],
+"esp": "base"
+},
+"palazzo": {
+"nome": "Palazzo",
+"en": "Palace",
+"era": 3,
+"col": "blu",
+"m": 0,
+"r": "WSOCGPL",
+"eff": [
+[
+"pv",
+8
+]
+],
+"da": [],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"senato": {
+"nome": "Senato",
+"en": "Senate",
+"era": 3,
+"col": "blu",
+"m": 0,
+"r": "WWSO",
+"eff": [
+[
+"pv",
+6
+]
+],
+"da": [
+"biblioteca"
+],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"porto": {
+"nome": "Porto",
+"en": "Haven",
+"era": 3,
+"col": "giallo",
+"m": 0,
+"r": "WOL",
+"eff": [
+[
+"monete_per",
+"marrone",
+[
+"io"
+],
+1
+],
+[
+"pv_per",
+"marrone",
+[
+"io"
+],
+1
+]
+],
+"da": [
+"foro"
+],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"faro": {
+"nome": "Faro",
+"en": "Lighthouse",
+"era": 3,
+"col": "giallo",
+"m": 0,
+"r": "SG",
+"eff": [
+[
+"monete_per",
+"giallo",
+[
+"io"
+],
+1
+],
+[
+"pv_per",
+"giallo",
+[
+"io"
+],
+1
+]
+],
+"da": [
+"caravanserraglio"
+],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"camera": {
+"nome": "Camera di commercio",
+"en": "Chamber of Commerce",
+"era": 3,
+"col": "giallo",
+"m": 0,
+"r": "CCP",
+"eff": [
+[
+"monete_per",
+"grigio",
+[
+"io"
+],
+2
+],
+[
+"pv_per",
+"grigio",
+[
+"io"
+],
+2
+]
+],
+"da": [],
+"gioc": [
+4,
+6
+],
+"esp": "base"
+},
+"arena": {
+"nome": "Arena",
+"en": "Arena",
+"era": 3,
+"col": "giallo",
+"m": 0,
+"r": "SSO",
+"eff": [
+[
+"monete_per",
+"fasi",
+[
+"io"
+],
+3
+],
+[
+"pv_per",
+"fasi",
+[
+"io"
+],
+1
+]
+],
+"da": [
+"dispensario"
+],
+"gioc": [
+3,
+5,
+7
+],
+"esp": "base"
+},
+"fortificazioni": {
+"nome": "Fortificazioni",
+"en": "Fortifications",
+"era": 3,
+"col": "rosso",
+"m": 0,
+"r": "OOOS",
+"eff": [
+[
+"scudi",
+3
+]
+],
+"da": [
+"mura"
+],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"circo": {
+"nome": "Circo",
+"en": "Circus",
+"era": 3,
+"col": "rosso",
+"m": 0,
+"r": "SSSO",
+"eff": [
+[
+"scudi",
+3
+]
+],
+"da": [
+"addestramento"
+],
+"gioc": [
+4,
+5,
+6
+],
+"esp": "base"
+},
+"arsenale": {
+"nome": "Arsenale",
+"en": "Arsenal",
+"era": 3,
+"col": "rosso",
+"m": 0,
+"r": "WWOL",
+"eff": [
+[
+"scudi",
+3
+]
+],
+"da": [],
+"gioc": [
+3,
+4,
+7
+],
+"esp": "base"
+},
+"assedio": {
+"nome": "Officina d'assedio",
+"en": "Siege Workshop",
+"era": 3,
+"col": "rosso",
+"m": 0,
+"r": "CCCW",
+"eff": [
+[
+"scudi",
+3
+]
+],
+"da": [
+"laboratorio"
+],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"loggia": {
+"nome": "Loggia",
+"en": "Lodge",
+"era": 3,
+"col": "verde",
+"m": 0,
+"r": "CCLP",
+"eff": [
+[
+"sci",
+"co"
+]
+],
+"da": [
+"dispensario"
+],
+"gioc": [
+3,
+6
+],
+"esp": "base"
+},
+"osservatorio": {
+"nome": "Osservatorio",
+"en": "Observatory",
+"era": 3,
+"col": "verde",
+"m": 0,
+"r": "OOGL",
+"eff": [
+[
+"sci",
+"in"
+]
+],
+"da": [
+"laboratorio"
+],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"universita": {
+"nome": "Università",
+"en": "University",
+"era": 3,
+"col": "verde",
+"m": 0,
+"r": "WWGP",
+"eff": [
+[
+"sci",
+"ta"
+]
+],
+"da": [
+"biblioteca"
+],
+"gioc": [
+3,
+4
+],
+"esp": "base"
+},
+"accademia": {
+"nome": "Accademia",
+"en": "Academy",
+"era": 3,
+"col": "verde",
+"m": 0,
+"r": "SSSG",
+"eff": [
+[
+"sci",
+"co"
+]
+],
+"da": [
+"scuola"
+],
+"gioc": [
+3,
+7
+],
+"esp": "base"
+},
+"studio": {
+"nome": "Studio",
+"en": "Study",
+"era": 3,
+"col": "verde",
+"m": 0,
+"r": "WPL",
+"eff": [
+[
+"sci",
+"in"
+]
+],
+"da": [
+"scuola"
+],
+"gioc": [
+3,
+5
+],
+"esp": "base"
+},
+"g_lavoratori": {
+"nome": "Gilda dei lavoratori",
+"en": "Workers Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "OOCSW",
+"eff": [
+[
+"pv_per",
+"marrone",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_artigiani": {
+"nome": "Gilda degli artigiani",
+"en": "Craftsmens Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "OOSS",
+"eff": [
+[
+"pv_per",
+"grigio",
+[
+"sx",
+"dx"
+],
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_mercanti": {
+"nome": "Gilda dei mercanti",
+"en": "Traders Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "GLP",
+"eff": [
+[
+"pv_per",
+"giallo",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_filosofi": {
+"nome": "Gilda dei filosofi",
+"en": "Philosophers Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "CCCLP",
+"eff": [
+[
+"pv_per",
+"verde",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_spie": {
+"nome": "Gilda delle spie",
+"en": "Spies Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "CCCG",
+"eff": [
+[
+"pv_per",
+"rosso",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_strateghi": {
+"nome": "Gilda degli strateghi",
+"en": "Strategists Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "OOSL",
+"eff": [
+[
+"pv_per",
+"sconfitte",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_armatori": {
+"nome": "Gilda degli armatori",
+"en": "Shipowners Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "WWWGP",
+"eff": [
+[
+"pv_per",
+"marrone",
+[
+"io"
+],
+1
+],
+[
+"pv_per",
+"grigio",
+[
+"io"
+],
+1
+],
+[
+"pv_per",
+"viola",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_scienziati": {
+"nome": "Gilda degli scienziati",
+"en": "Scientists Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "WWOOP",
+"eff": [
+[
+"sci",
+"jolly"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_magistrati": {
+"nome": "Gilda dei magistrati",
+"en": "Magistrates Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "WWWSL",
+"eff": [
+[
+"pv_per",
+"blu",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+},
+"g_costruttori": {
+"nome": "Gilda dei costruttori",
+"en": "Builders Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "SSCCG",
+"eff": [
+[
+"pv_per",
+"fasi",
+[
+"sx",
+"io",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "base"
+}
+},
+"meraviglie": {
+"rodi": {
+"nome": "Rodi",
+"en": "Rhodos",
+"ris": "O",
+"esp": "base",
+"lati": [
+[
+{
+"r": "WW",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "CCC",
+"eff": [
+[
+"scudi",
+2
+]
+]
+},
+{
+"r": "OOOO",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "SSS",
+"eff": [
+[
+"scudi",
+1
+],
+[
+"pv",
+3
+],
+[
+"monete",
+3
+]
+]
+},
+{
+"r": "OOOO",
+"eff": [
+[
+"scudi",
+1
+],
+[
+"pv",
+4
+],
+[
+"monete",
+4
+]
+]
+}
+]
+]
+},
+"alessandria": {
+"nome": "Alessandria",
+"en": "Alexandria",
+"ris": "G",
+"esp": "base",
+"lati": [
+[
+{
+"r": "SS",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "OO",
+"eff": [
+[
+"prod",
+"W/S/O/C",
+"no"
+]
+]
+},
+{
+"r": "GG",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "CC",
+"eff": [
+[
+"prod",
+"W/S/O/C",
+"no"
+]
+]
+},
+{
+"r": "WW",
+"eff": [
+[
+"prod",
+"G/L/P",
+"no"
+]
+]
+},
+{
+"r": "SSS",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+]
+]
+},
+"efeso": {
+"nome": "Efeso",
+"en": "Ephesos",
+"ris": "P",
+"esp": "base",
+"lati": [
+[
+{
+"r": "SS",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "WW",
+"eff": [
+[
+"monete",
+9
+]
+]
+},
+{
+"r": "PP",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "SS",
+"eff": [
+[
+"pv",
+2
+],
+[
+"monete",
+4
+]
+]
+},
+{
+"r": "WW",
+"eff": [
+[
+"pv",
+3
+],
+[
+"monete",
+4
+]
+]
+},
+{
+"r": "GLP",
+"eff": [
+[
+"pv",
+5
+],
+[
+"monete",
+4
+]
+]
+}
+]
+]
+},
+"babilonia": {
+"nome": "Babilonia",
+"en": "Babylon",
+"ris": "C",
+"esp": "base",
+"lati": [
+[
+{
+"r": "CC",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "WWW",
+"eff": [
+[
+"sci",
+"jolly"
+]
+]
+},
+{
+"r": "CCCC",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "LC",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "GWW",
+"eff": [
+[
+"settima"
+]
+]
+},
+{
+"r": "PCCC",
+"eff": [
+[
+"sci",
+"jolly"
+]
+]
+}
+]
+]
+},
+"olimpia": {
+"nome": "Olimpia",
+"en": "Olympia",
+"ris": "W",
+"esp": "base",
+"lati": [
+[
+{
+"r": "WW",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "SS",
+"eff": [
+[
+"gratis_era"
+]
+]
+},
+{
+"r": "OO",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "WW",
+"eff": [
+[
+"comm",
+"grezze",
+"sd"
+]
+]
+},
+{
+"r": "SS",
+"eff": [
+[
+"pv",
+5
+]
+]
+},
+{
+"r": "LOO",
+"eff": [
+[
+"copia_gilda"
+]
+]
+}
+]
+]
+},
+"alicarnasso": {
+"nome": "Alicarnasso",
+"en": "Halikarnassos",
+"ris": "L",
+"esp": "base",
+"lati": [
+[
+{
+"r": "CC",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "OOO",
+"eff": [
+[
+"scarti"
+]
+]
+},
+{
+"r": "LL",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "OO",
+"eff": [
+[
+"pv",
+2
+],
+[
+"scarti"
+]
+]
+},
+{
+"r": "CCC",
+"eff": [
+[
+"pv",
+1
+],
+[
+"scarti"
+]
+]
+},
+{
+"r": "GPL",
+"eff": [
+[
+"scarti"
+]
+]
+}
+]
+]
+},
+"giza": {
+"nome": "Giza",
+"en": "Gizah",
+"ris": "S",
+"esp": "base",
+"lati": [
+[
+{
+"r": "SS",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "WWW",
+"eff": [
+[
+"pv",
+5
+]
+]
+},
+{
+"r": "SSSS",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "WW",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "SSS",
+"eff": [
+[
+"pv",
+5
+]
+]
+},
+{
+"r": "CCC",
+"eff": [
+[
+"pv",
+5
+]
+]
+},
+{
+"r": "PSSSS",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+]
+]
+}
+}
+}
