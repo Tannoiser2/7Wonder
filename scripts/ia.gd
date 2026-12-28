@@ -9,14 +9,19 @@ class_name IA
 
 const NOMI_LIV := ["", "Facile", "Normale", "Esperto"]
 ## Pesi della valutazione (messi a punto con partite fra IA)
-static var W := {"res": 1.0, "comm": 1.1, "sci0": .7, "sci1": .25, "catena": .66, "mil": .5, "milf": .42, "nega": .34, "nega2": .22,
-	"m1": .45, "m2": .60, "m3": .34, "fase": 1.0, "vicino": .09, "vendi": .4, "scarta_val": .10, "urg": 1.5, "dom_mer": .6, "vic_res": 1.2}
+static var W := {"catena": 0.66, "comm": 1.518, "dom_mer": 0.842, "fase": 1.092, "m1": 0.529, "m2": 0.448, "m3": 0.34, "mil": 0.5, "milf": 0.753, "nega": 0.361, "nega2": 0.33, "res": 1.0, "scarta_val": 0.08, "sci0": 1.511, "sci1": 0.284, "urg": 0.6, "vendi": 0.326, "vic_res": 0.765, "vicino": 0.091}
 ## Pesi diversi per un giocatore (per le prove): giocatore -> dizionario
 static var W_g := {}
 static var _g := -1
+## Il livello Normale ragiona in modo più semplice: non guarda che cosa producono i vicini,
+## non ha fretta di finire la meraviglia e non conta le risorse delle fasi
+const SEMPLICE := {"vic_res": 0.0, "urg": 0.0, "dom_mer": 0.0, "sci0": .7, "comm": 1.1}
+static var _liv := 3
 static func w(k: String) -> float:
 	if _g >= 0 and W_g.has(_g):
 		return W_g[_g].get(k, W[k])
+	if _liv < 3 and SEMPLICE.has(k):
+		return SEMPLICE[k]
 	return W[k]
 
 ## Domanda di risorse delle carte ancora da giocare, per era: quanto serve ogni risorsa
@@ -95,6 +100,7 @@ static func scegli(m: Motore, i: int) -> Array:
 		return []
 	var liv: int = int(g.get("liv", 2))
 	_g = i
+	_liv = liv
 	var best: Array = L[0]
 	var bv := -1e9
 	for z in L:
@@ -105,6 +111,7 @@ static func scegli(m: Motore, i: int) -> Array:
 			bv = v
 			best = z
 	_g = -1
+	_liv = 3
 	return best
 
 ## Valore di una mossa per il giocatore i
