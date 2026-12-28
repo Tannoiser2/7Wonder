@@ -835,9 +835,9 @@ static func testo_costo(r: String, m := 0) -> String:
 static func testo_chi(chi: Array) -> String:
 	var s := ""
 	if chi.has("io") and chi.has("sx"):
-		s = "tue e dei due vicini"
+		s = "tua e dei due vicini"
 	elif chi.has("io"):
-		s = "tue"
+		s = "che hai"
 	else:
 		s = "dei due vicini"
 	return s

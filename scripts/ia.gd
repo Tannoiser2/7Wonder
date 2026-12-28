@@ -9,8 +9,8 @@ class_name IA
 
 const NOMI_LIV := ["", "Facile", "Normale", "Esperto"]
 ## Pesi della valutazione (messi a punto con partite fra IA)
-static var W := {"res": .38, "comm": 1.1, "sci0": .7, "sci1": .25, "catena": .9, "mil": .5, "milf": .25, "nega": .34, "nega2": .22,
-	"m1": .63, "m2": .55, "m3": .40, "fase": .45, "vicino": .12, "vendi": .4, "scarta_val": .10}
+static var W := {"res": .38, "comm": 1.1, "sci0": .7, "sci1": .25, "catena": .66, "mil": .5, "milf": .42, "nega": .34, "nega2": .22,
+	"m1": .57, "m2": .76, "m3": .40, "fase": .45, "vicino": .09, "vendi": .4, "scarta_val": .10}
 ## Pesi diversi per un giocatore (per le prove): giocatore -> dizionario
 static var W_g := {}
 static var _g := -1

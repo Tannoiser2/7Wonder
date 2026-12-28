@@ -277,7 +277,7 @@ function corpoMano(c, mia, io, d) {
   const o = O[sel] || {};
   const B = [];
   if (leader) {
-    if (o.c && o.c.length) B.push(el('button', { classe: 'ok', testo: o.m ? `Recluta (${o.m} monete)` : 'Recluta gratis', tocca: () => invia(d, [0, sel, 0, 0, 0]) }));
+    if (o.c && o.c.length) B.push(el('button', { classe: 'ok', testo: o.m ? `Recluta (${o.m} ${o.m === 1 ? 'moneta' : 'monete'})` : 'Recluta gratis', tocca: () => invia(d, [0, sel, 0, 0, 0]) }));
   } else if (!o.doppia) {
     if (o.gratis) B.push(el('button', { classe: 'ok', testo: 'Costruisci gratis', tocca: () => invia(d, [0, sel, 0, 0, 0]) }));
     else if (o.c && o.c.length) {

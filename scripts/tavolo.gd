@@ -640,7 +640,7 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 	var pk: String = mia.pend.k if mia.get("pend") != null else ""
 	if pk == "recluta":
 		if not o.c.is_empty():
-			B.append(["Recluta subito%s" % ((" (%d monete)" % int(o.m)) if int(o.m) > 0 else " gratis"), [6, k], true])
+			B.append(["Recluta subito%s" % ((" (%d %s)" % [int(o.m), "moneta" if int(o.m) == 1 else "monete"]) if int(o.m) > 0 else " gratis"), [6, k], true])
 		B.append(["Nessuno", [6, -1], false])
 	elif Motore.C[id].col == "bianco":
 		if not o.c.is_empty():
