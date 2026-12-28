@@ -8,7 +8,7 @@ const GREZZE := "WSCO"
 const NOMI_R := {"W": "legno", "S": "pietra", "C": "argilla", "O": "minerale", "G": "vetro", "L": "tessuto", "P": "papiro"}
 const COLORI := ["marrone", "grigio", "blu", "giallo", "rosso", "verde", "viola"]
 const NOMI_COL := {"marrone": "materie prime", "grigio": "manufatti", "blu": "edifici civili", "giallo": "edifici commerciali",
-	"rosso": "edifici militari", "verde": "edifici scientifici", "viola": "gilde", "bianco": "leader"}
+	"rosso": "edifici militari", "verde": "edifici scientifici", "viola": "gilde", "bianco": "leader", "nero": "carte nere"}
 const VITTORIA := [0, 1, 3, 5]
 const SCI := ["co", "in", "ta"]
 const NOMI_SCI := {"co": "compasso", "in": "ingranaggio", "ta": "tavoletta", "jolly": "simbolo a scelta"}
@@ -56,7 +56,7 @@ func nuova(gg: Array, opz := {}) -> void:
 	S.esp = esp
 	var M: Array = opz.get("mer", [])
 	if M.size() < n:
-		var tutte := MER.keys().filter(func(k): return MER[k].esp == "base" or esp.has(MER[k].esp))
+		var tutte := MER.keys().filter(func(k): return (MER[k].esp == "base" or esp.has(MER[k].esp)) and (not MER[k].has("serve") or esp.has(MER[k].serve)))
 		tutte.shuffle()
 		M = tutte
 	for i in n:
@@ -67,15 +67,16 @@ func nuova(gg: Array, opz := {}) -> void:
 			"caso": lato = randi() % 2
 		var g := {"nome": str(p.get("nome", "Giocatore")), "uid": str(p.get("uid", "")), "ia": bool(p.get("ia", false)), "liv": int(p.get("liv", 2)),
 			"col": int(p.get("col", i)), "volto": int(p.get("volto", i)), "mer": M[i], "lato": lato, "fasi": 0, "carte": [], "monete": 3,
-			"mil": [], "mano": [], "scelta": null, "pend": null, "gratis_era": -1, "ultima": null, "pagato": [0, 0], "capi": [], "capi_mano": []}
+			"mil": [], "mano": [], "scelta": null, "pend": null, "gratis_era": -1, "ultima": null, "pagato": [0, 0], "capi": [], "capi_mano": [], "fatte": [], "mummie": [], "debiti": 0, "diplo": 0, "deve": 0, "semi": 0}
 		if esp.has("leaders"):
 			g.monete = 6
+		g.monete += int(MER[g.mer].get("extra", 0))
 		S.g.append(g)
 	S.mazzi = opz.get("mazzi", {})
 	_log("Comincia la partita: %s." % ", ".join(S.g.map(func(g): return "%s con %s (%s)" % [g.nome, MER[g.mer].nome, "lato A" if g.lato == 0 else "lato B"])))
 	if esp.has("leaders"):
 		# ognuno riceve 4 leader, ne tiene uno e passa gli altri a destra, finché ne ha 4
-		var L := C.keys().filter(func(k): return C[k].col == "bianco" and C[k].esp == "leaders")
+		var L := C.keys().filter(func(k): return C[k].col == "bianco" and (C[k].esp == "leaders" or (esp.has(C[k].esp) and esp.has(C[k].get("serve", "leaders")))))
 		L.shuffle()
 		S.capi_mazzo = L
 		for i in n:
@@ -95,6 +96,7 @@ func nuova(gg: Array, opz := {}) -> void:
 static func mazzo_era(era: int, n: int, S_esp: Array = []) -> Array:
 	var L := []
 	var gilde := []
+	var nere := []
 	for id in C:
 		var c: Dictionary = C[id]
 		if c.era != era or not (c.esp == "base" or S_esp.has(c.esp)):
@@ -102,12 +104,18 @@ static func mazzo_era(era: int, n: int, S_esp: Array = []) -> Array:
 		if c.col == "viola":
 			gilde.append(id)
 			continue
+		if c.col == "nero":
+			nere.append(id)
+			continue
 		for m in c.gioc:
 			if int(m) <= n:
 				L.append(id)
 	if era == 3:
 		gilde.shuffle()
 		L += gilde.slice(0, n + 2)
+	# Cities: tante carte nere quanti i giocatori (una carta in più a testa)
+	nere.shuffle()
+	L += nere.slice(0, n)
 	return L
 
 func _inizia_era() -> void:
@@ -116,8 +124,10 @@ func _inizia_era() -> void:
 	if M.is_empty():
 		M = mazzo_era(S.era, n, S.get("esp", []))
 		M.shuffle()
+	var k: int = M.size() / n
 	for i in n:
-		S.g[i].mano = M.slice(i * 7, i * 7 + 7)
+		S.g[i].mano = M.slice(i * k, i * k + k)
+	S.turni = k - 1
 	S.turno = 1
 	_log("Era %s: si passano le carte verso %s." % [["", "I", "II", "III"][S.era], "sinistra" if S.era != 2 else "destra"])
 	if S.get("esp", []).has("leaders") and S.g.any(func(g): return g.capi.size() > 0):
@@ -158,10 +168,43 @@ func fasi_di(g: Dictionary) -> Array:
 ## Effetti di tutte le fasi costruite
 func eff_fasi(g: Dictionary) -> Array:
 	var E := []
+	if g.has("fatte"):
+		for f in g.fatte:
+			E += f.eff
+		return E
 	var F := fasi_di(g)
 	for f in g.fasi:
 		E += F[f].eff
 	return E
+## Le fasi che il giocatore i può costruire adesso: [{"slot", "r", "eff", "nome"}]
+## (di solito una sola; la Grande Muraglia tutte quelle che mancano; il Manneken Pis copia i vicini)
+func fasi_possibili(i: int) -> Array:
+	var g: Dictionary = S.g[i]
+	var F := fasi_di(g)
+	var L := []
+	if g.fasi >= F.size():
+		return L
+	var fatti: Array = g.get("fatte", []).map(func(f): return int(f.i))
+	if MER[g.mer].get("ordine_libero", false):
+		for k in F.size():
+			if not fatti.has(k):
+				L.append({"slot": k, "r": F[k].r, "eff": F[k].eff, "m": int(F[k].get("m", 0))})
+		return L
+	var f: Dictionary = F[g.fasi]
+	if f.eff.size() > 0 and f.eff[0][0] == "copia_fase":
+		var j := vicino(i, f.eff[0][1])
+		var G: Array = fasi_di(S.g[j])
+		if MER[S.g[j].mer].get("ordine_libero", false):
+			for k in G.size():
+				L.append({"slot": g.fasi, "r": G[k].r, "eff": G[k].eff, "copia": [j, k], "m": int(G[k].get("m", 0))})
+		else:
+			var k: int = int(f.eff[0][2])
+			if k < 0 or k >= G.size():
+				k = G.size() - 1
+			L.append({"slot": g.fasi, "r": G[k].r, "eff": G[k].eff, "copia": [j, k], "m": int(G[k].get("m", 0))})
+		return L
+	L.append({"slot": g.fasi, "r": f.r, "eff": f.eff, "m": int(f.get("m", 0))})
+	return L
 ## Tutti gli effetti attivi di un giocatore: carte e fasi della meraviglia
 func effetti(g: Dictionary) -> Array:
 	var E := []
@@ -192,7 +235,37 @@ func fonti(g: Dictionary) -> Array:
 	for e in eff_fasi(g):
 		if e[0] == "prod":
 			F.append([e[1].replace("/", ""), false])
+		elif e[0] == "prod_manca" or e[0] == "prod_doppia":
+			pass
+	for e in effetti(g):
+		if e[0] == "prod_manca" or e[0] == "prod_doppia":
+			# la Grande Muraglia: una risorsa che la città non produce con le carte marroni e grigie o la plancia
+			var ha: String = MER[g.mer].ris
+			for id in g.carte:
+				if C[id].col in ["marrone", "grigio"]:
+					for x in C[id].eff:
+						if x[0] == "prod":
+							ha += x[1]
+			var manca := ""
+			var gia := ""
+			for r in RISORSE:
+				if not ha.contains(r):
+					manca += r
+				else:
+					gia += r
+			var o: String = manca if e[0] == "prod_manca" else gia
+			if o != "":
+				F.append([o, false])
 	return F
+## Simboli di pietra sulle carte marroni (Stonehenge)
+func pietre(g: Dictionary) -> int:
+	var n := 0
+	for id in g.carte:
+		if C[id].col == "marrone":
+			for e in C[id].eff:
+				if e[0] == "prod":
+					n += 1 if e[1].contains("/") and e[1].contains("S") else e[1].count("S") if not e[1].contains("/") else 0
+	return n
 
 ## Prezzo di una risorsa comprata dal vicino a sinistra o a destra
 func prezzo(i: int, lato: String, r: String) -> int:
@@ -243,8 +316,16 @@ func pagamenti(i: int, costo: String, sconto := false) -> Array:
 		var stato := {"min": 1 << 30, "passi": 0}
 		_cerca(unita, 0, src, usate, pr, [0, 0, 0], ris, stato)
 	var L := []
+	var molo_s := ha_eff(g, "molo", "sx")
+	var molo_d := ha_eff(g, "molo", "dx")
 	for k in ris:
-		L.append(ris[k])
+		var p: Array = ris[k].duplicate()
+		if molo_s and p[0] > 0:
+			p[0] -= 1
+		if molo_d and p[1] > 0:
+			p[1] -= 1
+		if not L.has(p):
+			L.append(p)
 	var buoni := []
 	for a in L:
 		var peggio := false
@@ -340,9 +421,18 @@ func opzioni(i: int, id: String) -> Dictionary:
 			var P := pagamenti(i, c.r, ha_eff(g, "sconto", c.col))
 			o.c = P.filter(func(p): return p[0] + p[1] + p[2] + c.m <= g.monete)
 		o.o = _olimpia(g) and o.gratis == ""
-	var F := fasi_di(g)
-	if g.fasi < F.size():
-		o.f = pagamenti(i, F[g.fasi].r, ha_eff(g, "sconto", "fasi")).filter(func(p): return p[0] + p[1] + p[2] <= g.monete)
+		if c.col == "nero" and o.gratis == "" and ha_eff(g, "nera_gratis") and int(g.get("cal_era", 0)) != S.era:
+			o.o = true
+	o.ff = []
+	var senza_r := ha_eff(g, "fasi_senza_risorse")
+	for fp in fasi_possibili(i):
+		var fm: int = int(fp.get("m", 0))
+		var P := [[0, 0, 0]] if senza_r else pagamenti(i, fp.r, ha_eff(g, "sconto", "fasi"))
+		P = P.filter(func(p): return p[0] + p[1] + p[2] + fm <= g.monete)
+		if not P.is_empty():
+			o.ff.append([fp.slot, P, fp.get("copia", [])])
+	if not o.ff.is_empty():
+		o.f = o.ff[0][1]
 	return o
 func _olimpia(g: Dictionary) -> bool:
 	if g.gratis_era == S.era:
@@ -372,6 +462,7 @@ func rispondi(i: int, sc: Array) -> bool:
 		var tipo: int = sc[0]
 		var id: String = M[sc[1]]
 		var o := opzioni(i, id)
+		var fq := 0
 		var pag := [int(sc[2]) if sc.size() > 2 else 0, int(sc[3]) if sc.size() > 3 else 0, int(sc[4]) if sc.size() > 4 else 0]
 		match tipo:
 			0:
@@ -380,10 +471,12 @@ func rispondi(i: int, sc: Array) -> bool:
 						return false
 					pag = o.c[0]
 			1:
-				if not o.f.has(pag):
-					if o.f.is_empty():
-						return false
-					pag = o.f[0]
+				if o.ff.is_empty():
+					return false
+				var q: int = clampi(int(sc[5]) if sc.size() > 5 else 0, 0, o.ff.size() - 1)
+				if not o.ff[q][1].has(pag):
+					pag = o.ff[q][1][0]
+				fq = q
 			2:
 				pag = [0, 0, 0]
 			3:
@@ -392,7 +485,7 @@ func rispondi(i: int, sc: Array) -> bool:
 				pag = [0, 0, 0]
 			_:
 				return false
-		g.scelta = {"t": tipo, "k": sc[1], "id": id, "pag": pag, "m": o.m, "gratis": o.gratis, "capo": d.k == "capo"}
+		g.scelta = {"t": tipo, "k": sc[1], "id": id, "pag": pag, "m": o.m, "gratis": o.gratis, "capo": d.k == "capo", "fq": fq}
 		g.pend = null
 		if d.k == "settima":
 			_risolvi([i])
@@ -440,6 +533,30 @@ func rispondi(i: int, sc: Array) -> bool:
 		S.ev += 1
 		_avanza()
 		return true
+	if d.k == "debito":
+		var due: int = int(g.deve)
+		var pag: int = clampi(int(sc[0]) if sc.size() > 0 else 0, 0, mini(due, int(g.monete)))
+		g.monete -= pag
+		g.debiti = int(g.get("debiti", 0)) + due - pag
+		g.deve = 0
+		_log("%s paga %d %s%s." % [g.nome, pag, "moneta" if pag == 1 else "monete", (" e prende %d %s" % [due - pag, "debito" if due - pag == 1 else "debiti"]) if due > pag else ""])
+		g.pend = null
+		S.ev += 1
+		_avanza()
+		return true
+	if d.k == "mummia":
+		var B: Array = g.carte.filter(func(x): return C[x].col == "bianco")
+		var k: int = int(sc[0]) if sc.size() > 0 else -1
+		if k < 0 or k >= B.size():
+			return false
+		var id: String = B[k]
+		g.carte.erase(id)
+		g.mummie.append(id)
+		_log("%s mummifica %s ad Abu Simbel: a fine partita vale %d punti." % [g.nome, C[id].nome, 2 * int(C[id].m)])
+		g.pend = null
+		S.ev += 1
+		_avanza()
+		return true
 	if d.k == "recluta":
 		var k: int = int(sc[0]) if sc.size() > 0 else -1
 		if k >= 0:
@@ -476,7 +593,9 @@ func _risolvi(L: Array) -> void:
 			0:
 				g.monete -= ps + pd + pb + int(s.m)
 			1:
-				g.monete -= ps + pd + pb
+				var PP := fasi_possibili(i)
+				var fm: int = int(PP[clampi(int(s.get("fq", 0)), 0, PP.size() - 1)].get("m", 0)) if PP.size() > 0 else 0
+				g.monete -= ps + pd + pb + fm
 		azioni.append([i, s.id, s.t, ps, pd])
 	# le monete arrivano ai vicini tutte insieme, dopo che tutti hanno pagato
 	for a in azioni:
@@ -494,20 +613,23 @@ func _risolvi(L: Array) -> void:
 		if su_comm > 0 and a[2] in [0, 1]:
 			var nv := (1 if a[3] > 0 else 0) + (1 if a[4] > 0 else 0)
 			if nv > 0:
-				g.monete += nv * su_comm
+				_banca(i, nv * su_comm)
 		match a[2]:
 			0, 3:
 				var gia_col := {}
 				g.carte.append(id)
 				if a[2] == 3:
-					g.gratis_era = S.era
+					if C[id].col == "nero" and ha_eff(g, "nera_gratis") and int(g.get("cal_era", 0)) != S.era:
+						g.cal_era = S.era
+					else:
+						g.gratis_era = S.era
 				var spesa := ""
 				if C[id].col == "bianco":
 					spesa = (" pagando %d" % int(s.m)) if int(s.m) > 0 else " gratis"
 				elif a[3] + a[4] + s.pag[2] > 0:
 					spesa = " pagando %s" % _spesa(i, a[3], a[4], s.pag[2])
 				elif a[2] == 3:
-					spesa = " gratis grazie alla Statua di Zeus"
+					spesa = " gratis grazie a Caligola" if C[id].col == "nero" and int(g.get("cal_era", 0)) == S.era else " gratis grazie alla Statua di Zeus"
 				elif s.gratis == "catena" and C[id].m + C[id].r.length() > 0:
 					spesa = " gratis grazie alla catena"
 				elif s.gratis == "leader":
@@ -516,20 +638,27 @@ func _risolvi(L: Array) -> void:
 				dopo.append([i, C[id].eff])
 				# Vitruvio e Senofonte
 				if s.gratis == "catena":
-					g.monete += somma_eff_tranne(g, "su_catena", id)
+					_banca(i, somma_eff_tranne(g, "su_catena", id))
 				for e in effetti(g):
 					if e[0] == "su_colore" and e[1] == C[id].col and not C[id].eff.has(e):
-						g.monete += int(e[2])
+						_banca(i, int(e[2]))
 			1:
-				var F := fasi_di(g)
-				var e: Array = F[g.fasi].eff
+				var P := fasi_possibili(i)
+				var fp: Dictionary = P[clampi(int(s.get("fq", 0)), 0, P.size() - 1)]
+				var e: Array = fp.eff
+				if not g.has("fatte"):
+					g.fatte = []
+				g.fatte.append({"i": fp.slot, "eff": e, "carta": id})
 				g.fasi += 1
-				_log("%s costruisce la fase %d della meraviglia%s." % [g.nome, g.fasi, (" pagando %s" % _spesa(i, a[3], a[4], s.pag[2])) if a[3] + a[4] + s.pag[2] > 0 else ""])
+				var copia := ""
+				if fp.has("copia"):
+					copia = ", copiando la fase %d di %s" % [int(fp.copia[1]) + 1, MER[S.g[fp.copia[0]].mer].nome]
+				_log("%s costruisce la fase %d della meraviglia%s%s." % [g.nome, int(fp.slot) + 1, copia, (" pagando %s" % _spesa(i, a[3], a[4], s.pag[2])) if a[3] + a[4] + s.pag[2] > 0 else ""])
 				dopo.append([i, e])
 			2:
 				if C[id].col != "bianco":
 					S.scarti.append(id)
-				g.monete += 3
+				_banca(i, 3)
 				_log("%s vende %s per 3 monete." % [g.nome, "un leader" if C[id].col == "bianco" else "una carta"])
 		g.ultima = {"t": a[2], "id": id}
 		g.scelta = null
@@ -559,21 +688,56 @@ func _spesa(i: int, ps: int, pd: int, pb := 0) -> String:
 		t.append("%d alla banca" % pb)
 	return " e ".join(t)
 
+## Monete prese dalla banca: Berenice ne aggiunge una, una volta per turno
+func _banca(i: int, n: int) -> void:
+	var g: Dictionary = S.g[i]
+	if n <= 0:
+		return
+	g.monete += n
+	var b := somma_eff(g, "bonus_banca")
+	var chiave: int = int(S.era) * 100 + int(S.turno)
+	if b > 0 and int(g.get("bb", -1)) != chiave:
+		g.bb = chiave
+		g.monete += b
 func _immediati(i: int, E: Array) -> void:
 	var g: Dictionary = S.g[i]
 	for e in E:
 		match e[0]:
 			"monete":
-				g.monete += int(e[1])
+				_banca(i, int(e[1]))
 			"monete_per":
 				var n := conta(i, e[1], e[2]) * int(e[3])
 				if n > 0:
-					g.monete += n
+					_banca(i, n)
 					_log("%s riceve %d monete." % [g.nome, n])
 			"scarti":
 				g["vuole_scarti"] = true
 			"recluta":
 				g["vuole_recluta"] = true
+			"monete_vicini":
+				_banca(sx(i), int(e[1]))
+				_banca(dx(i), int(e[1]))
+				_log("%s e %s ricevono %d monete." % [S.g[sx(i)].nome, S.g[dx(i)].nome, int(e[1])])
+			"debito_altri":
+				for j in S.n:
+					if j != i:
+						S.g[j].deve = int(S.g[j].get("deve", 0)) + int(e[1])
+				_log("Per %s tutti gli altri devono pagare %d monete." % [g.nome, int(e[1])])
+			"debito_per":
+				for j in S.n:
+					if j != i:
+						S.g[j].deve = int(S.g[j].get("deve", 0)) + conta(j, e[1], ["io"]) * int(e[2])
+				_log("Per %s gli altri pagano %d moneta per ogni %s." % [g.nome, int(e[2]), _cosa(e[1])])
+			"diplomazia":
+				g["diplo"] = int(g.get("diplo", 0)) + 1
+				_log("%s prende un segnalino di diplomazia: salterà il prossimo conflitto." % g.nome)
+			"mummia":
+				g["vuole_mummia"] = true
+			"monete_pietra":
+				var n := pietre(g) * int(e[1])
+				if n > 0:
+					_banca(i, n)
+					_log("%s riceve %d monete per la pietra." % [g.nome, n])
 			"pesca_capi":
 				var mz: Array = S.get("capi_mazzo", [])
 				for k in mini(int(e[1]), mz.size()):
@@ -618,6 +782,22 @@ func _avanza() -> void:
 			g.mano = []
 	for i in S.n:
 		var g: Dictionary = S.g[i]
+		if int(g.get("deve", 0)) > 0:
+			if not S.get("esp", []).has("cities") or int(g.monete) == 0:
+				# senza Cities si paga quello che si può; con Cities, senza monete, si prendono debiti
+				var pag: int = mini(int(g.deve), int(g.monete))
+				g.monete -= pag
+				if S.get("esp", []).has("cities") and int(g.deve) > pag:
+					g.debiti = int(g.get("debiti", 0)) + int(g.deve) - pag
+					_log("%s prende %d %s." % [g.nome, int(g.deve) - pag, "debito" if int(g.deve) - pag == 1 else "debiti"])
+				g.deve = 0
+			else:
+				S.fase = "debito"
+				g.pend = _decisione(i, "debito")
+				S.ev += 1
+				return
+	for i in S.n:
+		var g: Dictionary = S.g[i]
 		if g.get("vuole_scarti", false):
 			g.erase("vuole_scarti")
 			if S.scarti.any(func(id): return not ha_costruito(g, id)):
@@ -626,6 +806,14 @@ func _avanza() -> void:
 				S.ev += 1
 				return
 			_log("%s potrebbe prendere una carta dagli scarti, ma non ce n'è nessuna utile." % g.nome)
+		if g.get("vuole_mummia", false):
+			g.erase("vuole_mummia")
+			if g.carte.any(func(x): return C[x].col == "bianco"):
+				S.fase = "mummia"
+				g.pend = _decisione(i, "mummia")
+				S.ev += 1
+				return
+			_log("%s non ha leader da mummificare." % g.nome)
 		if g.get("vuole_recluta", false):
 			g.erase("vuole_recluta")
 			if g.capi.any(func(id): return costo_capo(i, id) <= g.monete):
@@ -663,10 +851,15 @@ func _chiudi_era() -> void:
 		g.mano = []
 	# conflitti militari con i due vicini
 	var esiti := []
-	for i in S.n:
-		var j := sx(i)
-		if j == i:
-			continue
+	# chi ha la diplomazia salta i conflitti: i suoi vicini si affrontano fra loro
+	var attivi := range(S.n).filter(func(x): return int(S.g[x].get("diplo", 0)) <= 0)
+	for x in S.n:
+		if int(S.g[x].get("diplo", 0)) > 0:
+			S.g[x].diplo = int(S.g[x].diplo) - 1
+	var na := attivi.size()
+	for q in (na if na > 2 else (1 if na == 2 else 0)):
+		var i: int = attivi[q]
+		var j: int = attivi[(q + 1) % na]
 		var a := scudi(i)
 		var b := scudi(j)
 		if a > b:
@@ -698,14 +891,16 @@ func _vince(v: int, p: int) -> void:
 	S.g[v].mil.append(VITTORIA[S.era])
 	var n := somma_eff(S.g[v], "su_vittoria")
 	if n > 0:
-		S.g[v].monete += n
+		_banca(v, n)
 	if ha_eff(S.g[p], "tomiri"):
 		S.g[v].mil.append(-1)
 	else:
 		S.g[p].mil.append(-1)
+		if ha_eff(S.g[p], "semiramide"):
+			S.g[p].semi = int(S.g[p].get("semi", 0)) + 1
 
 func scudi(i: int) -> int:
-	var n := 0
+	var n: int = int(S.g[i].get("semi", 0))
 	for e in effetti(S.g[i]):
 		if e[0] == "scudi":
 			n += int(e[1])
@@ -730,19 +925,47 @@ static func punti_scienza(s: Dictionary, bonus := 0) -> int:
 			best = maxi(best, x * x + y * y + z * z + (7 + bonus) * mini(x, mini(y, z)))
 	return best
 
+## Il miglior punteggio scientifico con n maschere, ognuna su uno dei simboli disponibili
+static func scienza_maschere(s: Dictionary, bonus: int, disp: Array, n: int) -> int:
+	if n <= 0 or disp.is_empty():
+		return punti_scienza(s, bonus)
+	# ogni maschera copia una carta diversa
+	var best := punti_scienza(s, bonus)
+	var provati := {}
+	for q in disp.size():
+		var k: String = disp[q]
+		if provati.has(k):
+			continue
+		provati[k] = true
+		var t := s.duplicate()
+		t[k] = int(t.get(k, 0)) + 1
+		var resto := disp.duplicate()
+		resto.remove_at(q)
+		best = maxi(best, scienza_maschere(t, bonus, resto, n - 1))
+	return best
 ## Punti per categoria: militare, tesoro, meraviglia, civili, commercio, gilde, scienza, leader, totale
 func punti(i: int) -> Dictionary:
 	var g: Dictionary = S.g[i]
-	var p := {"mil": 0, "oro": 0, "mer": 0, "blu": 0, "giallo": 0, "viola": 0, "verde": 0, "bianco": 0}
+	var p := {"mil": 0, "oro": 0, "mer": 0, "blu": 0, "giallo": 0, "viola": 0, "verde": 0, "bianco": 0, "nero": 0}
 	for x in g.mil:
 		p.mil += x
-	p.oro = int(g.monete) / 3
-	for e in eff_fasi(g):
-		p.mer += _punti_eff(i, e)
+	p.oro = int(g.monete) / 3 - int(g.get("debiti", 0))
+	if g.has("fatte"):
+		for f in g.fatte:
+			for e in f.eff:
+				if e[0] == "pv_colore_carta":
+					p.mer += conta(i, C[f.carta].col, ["sx", "dx"])
+				else:
+					p.mer += _punti_eff(i, e)
+	else:
+		for e in eff_fasi(g):
+			p.mer += _punti_eff(i, e)
+	for id in g.get("mummie", []):
+		p.mer += 2 * int(C[id].m)
 	var bonus_set := 0
 	for id in g.carte:
 		var c: Dictionary = C[id]
-		var dove: String = c.col if c.col in ["blu", "giallo", "viola", "bianco"] else "blu"
+		var dove: String = c.col if c.col in ["blu", "giallo", "viola", "bianco", "nero"] else "blu"
 		for e in c.eff:
 			p[dove] += _punti_eff(i, e)
 			if e[0] == "pv_set" and e[1] == "sci":
@@ -770,8 +993,23 @@ func punti(i: int) -> Dictionary:
 					bonus_set += int(C[scelta].eff[0][2])
 				else:
 					p.viola += best
-	p.verde = punti_scienza(s, bonus_set)
-	p.tot = p.mil + p.oro + p.mer + p.blu + p.giallo + p.viola + p.verde + p.bianco
+	var masc := 0
+	for e in effetti(g):
+		if e[0] == "maschera":
+			masc += 1
+	if masc > 0:
+		# la maschera copia un simbolo di una carta verde dei vicini
+		var disp := []
+		for j in [sx(i), dx(i)]:
+			for id in S.g[j].carte:
+				if C[id].col == "verde":
+					for e in C[id].eff:
+						if e[0] == "sci":
+							disp.append(e[1])
+		p.verde = scienza_maschere(s, bonus_set, disp, masc)
+	else:
+		p.verde = punti_scienza(s, bonus_set)
+	p.tot = p.mil + p.oro + p.mer + p.blu + p.giallo + p.viola + p.verde + p.bianco + p.nero
 	p.copia = copia
 	return p
 ## Punti di fine partita di un effetto
@@ -781,6 +1019,7 @@ func _punti_eff(i: int, e: Array) -> int:
 		"pv": return int(e[1])
 		"pv_per": return conta(i, e[1], e[2]) * int(e[3])
 		"pv_monete": return int(g.monete) / int(e[1])
+		"pv_pietra": return pietre(g) * int(e[1])
 		"pv_set":
 			match e[1]:
 				"rbv": return mini(conta(i, "rosso", ["io"]), mini(conta(i, "blu", ["io"]), conta(i, "verde", ["io"]))) * int(e[2])
@@ -882,6 +1121,23 @@ static func testo_effetto(e: Array) -> String:
 				"sette": return "A fine partita %d punti per ogni serie di carte dei 7 colori." % e[2]
 		"pv_monete": return "A fine partita 1 punto ogni %d monete (oltre al tesoro)." % e[1]
 		"pesca_capi": return "Peschi %d nuovi leader." % e[1]
+		"debito_per": return "Tutti gli altri pagano %d moneta per ogni loro %s (o prendono debiti)." % [e[2], _cosa(e[1])]
+		"prod_doppia": return "Produce ogni turno 1 risorsa a scelta fra quelle che già producono le tue carte marroni e grigie e la plancia (non si vende ai vicini)."
+		"molo": return "Ogni turno la prima risorsa che compri dal vicino a %s costa 1 moneta in meno." % ("sinistra" if e[1] == "sx" else "destra")
+		"fasi_senza_risorse": return "Costruisci le fasi della meraviglia senza pagare le risorse (le monete sì)."
+		"bonus_banca": return "Quando prendi monete dalla banca ne ricevi %d in più (una volta per turno)." % e[1]
+		"nera_gratis": return "Una volta per era costruisci gratis una carta nera."
+		"semiramide": return "Da adesso ogni segnalino di sconfitta che prendi conta anche come uno scudo."
+		"monete_vicini": return "Anche ognuno dei due vicini riceve %d monete." % e[1]
+		"debito_altri": return "Tutti gli altri giocatori pagano %d monete alla banca (o prendono debiti)." % e[1]
+		"diplomazia": return "Prendi un segnalino di diplomazia: al prossimo conflitto non partecipi e i tuoi vicini si affrontano fra loro."
+		"maschera": return "A fine partita copi il simbolo scientifico di una carta verde di un vicino."
+		"prod_manca": return "Produce ogni turno 1 risorsa a scelta fra quelle che le tue carte marroni e grigie e la plancia non producono (non si vende ai vicini)."
+		"mummia": return "Mummifichi uno dei tuoi leader: perde il suo effetto e a fine partita vale il doppio del suo costo in punti."
+		"pv_pietra": return "A fine partita %d %s per ogni pietra prodotta dalle tue carte marroni." % [e[1], "punto" if int(e[1]) == 1 else "punti"]
+		"monete_pietra": return "Ricevi subito %d moneta per ogni pietra prodotta dalle tue carte marroni." % e[1]
+		"pv_colore_carta": return "A fine partita 1 punto per ogni carta dei due vicini del colore della carta usata per questa fase."
+		"copia_fase": return "Copia costo ed effetto della %s fase della meraviglia del vicino a %s." % [["prima", "seconda"][int(e[2])] if int(e[2]) >= 0 else "ultima", "sinistra" if e[1] == "sx" else "destra"]
 		"recluta": return "Recluti subito un leader della tua mano, pagandolo."
 	return ""
 static func _plurale_col(c: String) -> String:
@@ -891,6 +1147,7 @@ static func _plurale_col(c: String) -> String:
 		"verde": return "le carte verdi"
 		"giallo": return "le carte gialle"
 		"viola": return "le gilde"
+		"nero": return "le carte nere"
 		"marrone": return "le carte marroni"
 		"grigio": return "le carte grigie"
 	return c
@@ -906,6 +1163,7 @@ static func _cosa(c: String) -> String:
 		"verde": return "carta verde"
 		"viola": return "gilda"
 		"bianco": return "leader"
+		"nero": return "carta nera"
 		"vittorie": return "segnalino di vittoria"
 	return c
 static func testo_carta(id: String) -> String:

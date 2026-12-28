@@ -119,6 +119,62 @@ func _giro(a: Array) -> void:
 			await scatta("capi_sel")
 			avanza(3, 3)
 			await scatta("capi_era3")
+		"cities":
+			main.modo = "ia"
+			main.scelte.esp = ["leaders", "cities"]
+			main.scelte.ia = 4
+			main.scelte.mer = ["petra", "bisanzio", "giza", "rodi", "efeso"]
+			main.scelte.lati = "A"
+			main._avvia_partita()
+			avanza(1, 1)
+			main._mano(2)
+			await scatta("cities_mano")
+			avanza(2, 4)
+			var g: Dictionary = main.m.S.g[0]
+			g.deve = 3
+			g.pend = main.m._decisione(0, "debito")
+			main.m.S.ev += 1
+			main._cambiato()
+			await scatta("cities_debito")
+			main.m.rispondi(0, [0])
+			main._cambiato()
+			avanza(3, 7)
+			while not main.m.S.fine:
+				for i in main.m.S.n:
+					if main.m.S.g[i].pend != null:
+						main.m.rispondi(i, IA.scegli(main.m, i))
+						break
+			main._cambiato()
+			await scatta("cities_fine", 60)
+			main._apri("punteggio")
+			await scatta("cities_punteggio", 400)
+		"wonderpack":
+			main.modo = "ia"
+			main.scelte.esp = ["leaders", "wonderpack"]
+			main.scelte.ia = 3
+			main.scelte.mer = ["muraglia", "manneken", "abusimbel", "stonehenge"]
+			main.scelte.lati = "B"
+			main._avvia_partita()
+			avanza(1, 3)
+			main.m.S.g[0].monete = 12
+			main._cambiato()
+			main._mano(0)
+			await scatta("muraglia")
+			main._citta_vista = 1
+			main._apri("citta")
+			await scatta("manneken_citta")
+			main._chiudi_finestra()
+			main.scelte.lati = "A"
+			main.scelte.mer = ["manneken", "muraglia", "stonehenge", "giza"]
+			main._avvia_partita()
+			avanza(2, 2)
+			main.m.S.g[0].monete = 12
+			main._cambiato()
+			main._mano(0)
+			await scatta("manneken_a")
+			avanza(3, 6)
+			main._cambiato()
+			await scatta("fine_era3")
 		"finestre":
 			main.modo = "ia"
 			main._avvia_partita()

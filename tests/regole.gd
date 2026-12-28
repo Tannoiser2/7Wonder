@@ -12,21 +12,38 @@ func _init() -> void:
 	Motore.carica()
 	_prova_pagamenti()
 	_prova_scienza()
+	_prova_wonderpack()
 	var t0 := Time.get_ticks_msec()
 	for n in [3, 4, 5, 6, 7]:
 		for k in int(OS.get_environment("PARTITE") if OS.get_environment("PARTITE") != "" else "2"):
 			_partita_casuale(n, k % 2 == 1, [])
 			_partita_casuale(n, k % 2 == 0, ["leaders"])
+			_partita_casuale(n, k % 2 == 1, ["leaders", "wonderpack"], true)
+			_partita_casuale(n, k % 2 == 0, ["wonderpack"], true)
+			_partita_casuale(n, k % 2 == 1, ["cities"], true)
+			_partita_casuale(n, k % 2 == 0, ["leaders", "cities", "wonderpack"], true)
 	print("tempo %d ms" % (Time.get_ticks_msec() - t0))
 	print("errori: %d" % errori)
 	quit(1 if errori else 0)
 
-func _partita_casuale(n: int, lato_b: bool, esp: Array) -> void:
+func _partita_casuale(n: int, lato_b: bool, esp: Array, nuove := false) -> void:
 	var m := Motore.new()
 	var gg := []
 	for i in n:
 		gg.append({"nome": "G%d" % i, "ia": true})
-	m.nuova(gg, {"lati": "B" if lato_b else "A", "esp": esp})
+	var opz := {"lati": "B" if lato_b else "A", "esp": esp}
+	if nuove:
+		# le meraviglie nuove per prime, poi le altre
+		var M := ["muraglia", "manneken", "stonehenge"] if esp.has("wonderpack") else []
+		if esp.has("cities"):
+			M += ["petra", "bisanzio"]
+		if esp.has("leaders") and esp.has("wonderpack"):
+			M.append("abusimbel")
+		M.shuffle()
+		var resto := Motore.MER.keys().filter(func(k): return not M.has(k) and (Motore.MER[k].esp == "base" or esp.has(Motore.MER[k].esp)) and (not Motore.MER[k].has("serve") or esp.has(Motore.MER[k].serve)))
+		resto.shuffle()
+		opz.mer = (M + resto).slice(0, n)
+	m.nuova(gg, opz)
 	var passi := 0
 	while not m.S.fine and passi < 800:
 		passi += 1
@@ -74,3 +91,25 @@ func _prova_scienza() -> void:
 	ok(Motore.punti_scienza({"co": 1, "in": 1, "ta": 1, "jolly": 0}) == 10, "tris")
 	ok(Motore.punti_scienza({"co": 3, "in": 0, "ta": 0, "jolly": 0}) == 9, "tre uguali")
 	ok(Motore.punti_scienza({"co": 2, "in": 2, "ta": 1, "jolly": 1}) == 26, "jolly %d" % Motore.punti_scienza({"co": 2, "in": 2, "ta": 1, "jolly": 1}))
+
+func _prova_wonderpack() -> void:
+	var m := Motore.new()
+	m.nuova([{"nome": "A"}, {"nome": "B"}, {"nome": "C"}, {"nome": "D"}], {"mer": ["manneken", "giza", "muraglia", "stonehenge"], "esp": ["wonderpack"]})
+	# sx(0) = 1 (Giza), dx(0) = 3 (Stonehenge)
+	var P := m.fasi_possibili(0)
+	ok(P.size() == 1 and P[0].r == "SS", "Manneken copia la fase 1 di Giza: %s" % [P])
+	ok(m.S.g[0].monete == 7, "Manneken parte con 7 monete")
+	ok(m.fasi_possibili(2).size() == 4, "Muraglia: 4 fasi a scelta")
+	m.S.g[2].fatte = [{"i": 2, "eff": [["scudi", 2]], "carta": "deposito"}]
+	m.S.g[2].fasi = 1
+	ok(m.fasi_possibili(2).size() == 3 and m.scudi(2) == 2, "Muraglia: fase 3 costruita per prima")
+	# diplomazia: chi la usa salta i conflitti
+	m.S.g[1].diplo = 1
+	m.S.g[3].carte.append("caserma")
+	m._chiudi_era()
+	ok(m.S.g[1].mil.is_empty(), "diplomazia: nessun segnalino")
+	ok(m.S.g[3].mil.size() == 2, "Stonehenge affronta i due vicini attivi: %s" % [m.S.g[3].mil])
+	# pietre
+	m.S.g[3].carte.append("cava")
+	m.S.g[3].carte.append("cavapietra")
+	ok(m.pietre(m.S.g[3]) >= 2, "pietre contate: %d" % m.pietre(m.S.g[3]))

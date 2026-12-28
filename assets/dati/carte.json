@@ -2449,6 +2449,710 @@
 "da": [],
 "gioc": [],
 "esp": "leaders"
+},
+"magazzino_segreto": {
+"nome": "Magazzino segreto",
+"en": "Secret Warehouse",
+"era": 1,
+"col": "nero",
+"m": 2,
+"r": "",
+"eff": [
+[
+"prod_doppia"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"molo_est": {
+"nome": "Molo clandestino est",
+"en": "Clandestine Dock East",
+"era": 1,
+"col": "nero",
+"m": 1,
+"r": "",
+"eff": [
+[
+"molo",
+"dx"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"milizia": {
+"nome": "Milizia",
+"en": "Militia",
+"era": 1,
+"col": "nero",
+"m": 3,
+"r": "",
+"eff": [
+[
+"scudi",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"bisca": {
+"nome": "Bisca",
+"en": "Gambling Den",
+"era": 1,
+"col": "nero",
+"m": 0,
+"r": "",
+"eff": [
+[
+"monete",
+6
+],
+[
+"monete_vicini",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"molo_ovest": {
+"nome": "Molo clandestino ovest",
+"en": "Clandestine Dock West",
+"era": 1,
+"col": "nero",
+"m": 1,
+"r": "",
+"eff": [
+[
+"molo",
+"sx"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"piccionaia": {
+"nome": "Piccionaia",
+"en": "Pigeon Loft",
+"era": 1,
+"col": "nero",
+"m": 1,
+"r": "O",
+"eff": [
+[
+"maschera"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"residenza": {
+"nome": "Residenza",
+"en": "Residence",
+"era": 1,
+"col": "nero",
+"m": 0,
+"r": "C",
+"eff": [
+[
+"pv",
+1
+],
+[
+"diplomazia"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"porte_citta": {
+"nome": "Porte della città",
+"en": "Gates of the City",
+"era": 1,
+"col": "nero",
+"m": 1,
+"r": "W",
+"eff": [
+[
+"pv",
+4
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"nascondiglio": {
+"nome": "Nascondiglio",
+"en": "Hideout",
+"era": 1,
+"col": "nero",
+"m": 0,
+"r": "",
+"eff": [
+[
+"pv",
+2
+],
+[
+"debito_altri",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"mercato_nero": {
+"nome": "Mercato nero",
+"en": "Black Market",
+"era": 2,
+"col": "nero",
+"m": 0,
+"r": "OL",
+"eff": [
+[
+"prod_manca"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"studio_architetti": {
+"nome": "Studio di architetti",
+"en": "Architect Cabinet",
+"era": 2,
+"col": "nero",
+"m": 1,
+"r": "P",
+"eff": [
+[
+"pv",
+2
+],
+[
+"fasi_senza_risorse"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"rete_spie": {
+"nome": "Rete di spie",
+"en": "Spy Ring",
+"era": 2,
+"col": "nero",
+"m": 2,
+"r": "SC",
+"eff": [
+[
+"maschera"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"covo": {
+"nome": "Covo",
+"en": "Lair",
+"era": 2,
+"col": "nero",
+"m": 0,
+"r": "WG",
+"eff": [
+[
+"pv",
+3
+],
+[
+"debito_altri",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"sepolcro": {
+"nome": "Sepolcro",
+"en": "Sepulcher",
+"era": 2,
+"col": "nero",
+"m": 0,
+"r": "SGL",
+"eff": [
+[
+"pv",
+4
+],
+[
+"debito_per",
+"vittorie",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"casa_gioco": {
+"nome": "Casa da gioco",
+"en": "Gambling House",
+"era": 2,
+"col": "nero",
+"m": 1,
+"r": "",
+"eff": [
+[
+"monete",
+9
+],
+[
+"monete_vicini",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"tabularium": {
+"nome": "Tabularium",
+"en": "Tabularium",
+"era": 2,
+"col": "nero",
+"m": 2,
+"r": "OWL",
+"eff": [
+[
+"pv",
+6
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"mercenari": {
+"nome": "Mercenari",
+"en": "Mercenaries",
+"era": 2,
+"col": "nero",
+"m": 4,
+"r": "P",
+"eff": [
+[
+"scudi",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"consolato": {
+"nome": "Consolato",
+"en": "Consulate",
+"era": 2,
+"col": "nero",
+"m": 0,
+"r": "CP",
+"eff": [
+[
+"pv",
+2
+],
+[
+"diplomazia"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"societa_segreta": {
+"nome": "Società segreta",
+"en": "Secret Society",
+"era": 3,
+"col": "nero",
+"m": 0,
+"r": "SP",
+"eff": [
+[
+"monete_per",
+"nero",
+[
+"io"
+],
+1
+],
+[
+"pv_per",
+"nero",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"mercato_schiavi": {
+"nome": "Mercato degli schiavi",
+"en": "Slave Market",
+"era": 3,
+"col": "nero",
+"m": 0,
+"r": "OOWW",
+"eff": [
+[
+"monete_per",
+"vittorie",
+[
+"io"
+],
+1
+],
+[
+"pv_per",
+"vittorie",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"confraternita": {
+"nome": "Confraternita",
+"en": "Brotherhood",
+"era": 3,
+"col": "nero",
+"m": 0,
+"r": "WWOL",
+"eff": [
+[
+"pv",
+4
+],
+[
+"debito_altri",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"ambasciata": {
+"nome": "Ambasciata",
+"en": "Embassy",
+"era": 3,
+"col": "nero",
+"m": 0,
+"r": "SLP",
+"eff": [
+[
+"pv",
+3
+],
+[
+"diplomazia"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"cenotafio": {
+"nome": "Cenotafio",
+"en": "Cenotaph",
+"era": 3,
+"col": "nero",
+"m": 0,
+"r": "CCSLG",
+"eff": [
+[
+"pv",
+5
+],
+[
+"debito_per",
+"vittorie",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"unione_costruttori": {
+"nome": "Unione dei costruttori",
+"en": "Builders' Union",
+"era": 3,
+"col": "nero",
+"m": 0,
+"r": "CWPG",
+"eff": [
+[
+"pv",
+4
+],
+[
+"debito_per",
+"fasi",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"camera_tortura": {
+"nome": "Camera della tortura",
+"en": "Torture Chamber",
+"era": 3,
+"col": "nero",
+"m": 3,
+"r": "OOG",
+"eff": [
+[
+"maschera"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"campidoglio": {
+"nome": "Campidoglio",
+"en": "Capitol",
+"era": 3,
+"col": "nero",
+"m": 2,
+"r": "CCSSGP",
+"eff": [
+[
+"pv",
+8
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"contingente": {
+"nome": "Contingente",
+"en": "Contingent",
+"era": 3,
+"col": "nero",
+"m": 5,
+"r": "L",
+"eff": [
+[
+"scudi",
+5
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"g_ombre": {
+"nome": "Gilda delle ombre",
+"en": "Guild of Shadows",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "SSWP",
+"eff": [
+[
+"pv_per",
+"nero",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"g_prefiche": {
+"nome": "Gilda delle prefiche",
+"en": "Mourners Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "CCWGL",
+"eff": [
+[
+"pv_per",
+"vittorie",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"g_falsari": {
+"nome": "Gilda dei falsari",
+"en": "Counterfeiters Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "OOOGL",
+"eff": [
+[
+"pv",
+5
+],
+[
+"debito_altri",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities"
+},
+"l_berenice": {
+"nome": "Berenice",
+"en": "Berenice",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"bonus_banca",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities",
+"serve": "leaders"
+},
+"l_semiramide": {
+"nome": "Semiramide",
+"en": "Semiramis",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"semiramide"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities",
+"serve": "leaders"
+},
+"l_caligola": {
+"nome": "Caligola",
+"en": "Caligula",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"nera_gratis"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities",
+"serve": "leaders"
+},
+"l_aspasia": {
+"nome": "Aspasia",
+"en": "Aspasia",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv",
+2
+],
+[
+"diplomazia"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities",
+"serve": "leaders"
+},
+"l_diocleziano": {
+"nome": "Diocleziano",
+"en": "Diocletian",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"su_colore",
+"nero",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities",
+"serve": "leaders"
+},
+"l_dario": {
+"nome": "Dario",
+"en": "Darius",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"pv_per",
+"nero",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "cities",
+"serve": "leaders"
 }
 },
 "meraviglie": {
@@ -3053,6 +3757,423 @@
 ],
 [
 "recluta"
+]
+]
+}
+]
+]
+},
+"muraglia": {
+"nome": "La Grande Muraglia",
+"en": "The Great Wall",
+"ris": "L",
+"esp": "wonderpack",
+"base": [
+[],
+[]
+],
+"lati": [
+[
+{
+"r": "WW",
+"eff": [
+[
+"monete",
+8
+]
+]
+},
+{
+"r": "PGC",
+"eff": [
+[
+"sci",
+"jolly"
+]
+]
+},
+{
+"r": "SSS",
+"eff": [
+[
+"scudi",
+2
+]
+]
+},
+{
+"r": "OOO",
+"eff": [
+[
+"scarti"
+]
+]
+}
+],
+[
+{
+"r": "PW",
+"eff": [
+[
+"monete",
+8
+],
+[
+"monete_vicini",
+2
+]
+]
+},
+{
+"r": "OCC",
+"eff": [
+[
+"maschera"
+]
+]
+},
+{
+"r": "PCW",
+"eff": [
+[
+"diplomazia"
+],
+[
+"debito_altri",
+2
+]
+]
+},
+{
+"r": "SS",
+"eff": [
+[
+"prod_manca"
+]
+]
+}
+]
+],
+"ordine_libero": true
+},
+"abusimbel": {
+"nome": "Abu Simbel",
+"en": "Abu Simbel",
+"ris": "P",
+"esp": "wonderpack",
+"base": [
+[],
+[]
+],
+"lati": [
+[
+{
+"r": "SC",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "WO",
+"eff": [
+[
+"pv",
+5
+]
+]
+},
+{
+"r": "SGLS",
+"eff": [
+[
+"mummia"
+]
+]
+}
+],
+[
+{
+"r": "LCC",
+"eff": [
+[
+"mummia"
+]
+]
+},
+{
+"r": "GWW",
+"eff": [
+[
+"mummia"
+]
+]
+}
+]
+],
+"serve": "leaders"
+},
+"stonehenge": {
+"nome": "Stonehenge",
+"en": "Stonehenge",
+"ris": "W",
+"esp": "wonderpack",
+"base": [
+[],
+[]
+],
+"lati": [
+[
+{
+"r": "OC",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "PCC",
+"eff": [
+[
+"pv",
+5
+]
+]
+},
+{
+"r": "WWWL",
+"eff": [
+[
+"pv_pietra",
+2
+]
+]
+}
+],
+[
+{
+"r": "OOO",
+"eff": [
+[
+"monete_pietra",
+1
+],
+[
+"pv_pietra",
+1
+]
+]
+},
+{
+"r": "PCCC",
+"eff": [
+[
+"pv_colore_carta"
+]
+]
+}
+]
+]
+},
+"manneken": {
+"nome": "Manneken Pis",
+"en": "Manneken Pis",
+"ris": "",
+"esp": "wonderpack",
+"base": [
+[],
+[]
+],
+"lati": [
+[
+{
+"r": "",
+"eff": [
+[
+"copia_fase",
+"sx",
+0
+]
+]
+},
+{
+"r": "",
+"eff": [
+[
+"copia_fase",
+"dx",
+1
+]
+]
+},
+{
+"r": "",
+"eff": [
+[
+"copia_fase",
+"sx",
+-1
+]
+]
+}
+],
+[
+{
+"r": "WSCOGLP",
+"eff": [
+[
+"monete",
+7
+],
+[
+"scudi",
+1
+],
+[
+"pv",
+7
+]
+]
+}
+]
+],
+"extra": 4
+},
+"petra": {
+"nome": "Petra",
+"en": "Petra",
+"ris": "C",
+"esp": "cities",
+"base": [
+[],
+[]
+],
+"lati": [
+[
+{
+"r": "WS",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "",
+"m": 7,
+"eff": [
+[
+"pv",
+7
+]
+]
+},
+{
+"r": "PWSS",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "CCOO",
+"eff": [
+[
+"pv",
+3
+],
+[
+"debito_altri",
+2
+]
+]
+},
+{
+"r": "",
+"m": 14,
+"eff": [
+[
+"pv",
+14
+]
+]
+}
+]
+]
+},
+"bisanzio": {
+"nome": "Bisanzio",
+"en": "Byzantium",
+"ris": "S",
+"esp": "cities",
+"base": [
+[],
+[]
+],
+"lati": [
+[
+{
+"r": "OC",
+"eff": [
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "PWW",
+"eff": [
+[
+"pv",
+2
+],
+[
+"diplomazia"
+]
+]
+},
+{
+"r": "GLCC",
+"eff": [
+[
+"pv",
+7
+]
+]
+}
+],
+[
+{
+"r": "GPOW",
+"eff": [
+[
+"pv",
+3
+],
+[
+"diplomazia"
+]
+]
+},
+{
+"r": "CLO",
+"eff": [
+[
+"pv",
+4
+],
+[
+"diplomazia"
 ]
 ]
 }

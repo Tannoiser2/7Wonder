@@ -9,8 +9,8 @@ class_name IA
 
 const NOMI_LIV := ["", "Facile", "Normale", "Esperto"]
 ## Pesi della valutazione (messi a punto con partite fra IA)
-static var W := {"res": .38, "comm": 1.1, "sci0": .7, "sci1": .25, "catena": .66, "mil": .5, "milf": .42, "nega": .34, "nega2": .22,
-	"m1": .57, "m2": .76, "m3": .40, "fase": .45, "vicino": .09, "vendi": .4, "scarta_val": .10}
+static var W := {"res": 1.0, "comm": 1.1, "sci0": .7, "sci1": .25, "catena": .66, "mil": .5, "milf": .42, "nega": .34, "nega2": .22,
+	"m1": .45, "m2": .60, "m3": .34, "fase": 1.0, "vicino": .09, "vendi": .4, "scarta_val": .10, "urg": 1.5, "dom_mer": .6, "vic_res": 1.2}
 ## Pesi diversi per un giocatore (per le prove): giocatore -> dizionario
 static var W_g := {}
 static var _g := -1
@@ -64,6 +64,15 @@ static func mosse(m: Motore, i: int) -> Array:
 				L.append([k])
 		L.append([-1])
 		return L
+	if g.pend.k == "mummia":
+		var B: Array = g.carte.filter(func(c): return Motore.C[c].col == "bianco")
+		for k in B.size():
+			L.append([k])
+		return L
+	if g.pend.k == "debito":
+		L.append([mini(int(g.deve), int(g.monete))])
+		L.append([0])
+		return L
 	var M: Array = m.mano_di(g)
 	for k in M.size():
 		var o := m.opzioni(i, M[k])
@@ -71,8 +80,9 @@ static func mosse(m: Motore, i: int) -> Array:
 			L.append([0, k, o.c[0][0], o.c[0][1], o.c[0][2]])
 			if o.c.size() > 1:
 				L.append([0, k, o.c[1][0], o.c[1][1], o.c[1][2]])
-		if o.f.size() > 0:
-			L.append([1, k, o.f[0][0], o.f[0][1], o.f[0][2]])
+		for q in o.ff.size():
+			var p: Array = o.ff[q][1][0]
+			L.append([1, k, p[0], p[1], p[2], q])
 		if o.o:
 			L.append([3, k, 0, 0, 0])
 		L.append([2, k, 0, 0, 0])
@@ -107,6 +117,18 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 		return _valore_costruzione(m, i, S.scarti[z[0]], 0, 0, 0)
 	if g.pend.k == "draft":
 		return valore_capo(m, i, g.capi_mano[z[0]])
+	if g.pend.k == "debito":
+		# un debito costa un punto; una moneta vale meno di un punto quasi sempre
+		return float(z[0]) * (1.0 - _val_moneta(S.era, g.monete))
+	if g.pend.k == "mummia":
+		# meglio mummificare il leader che vale di più da morto che da vivo
+		var B: Array = g.carte.filter(func(c): return Motore.C[c].col == "bianco")
+		var id0: String = B[z[0]]
+		var prima: int = m.punti(i).tot
+		g.carte.erase(id0)
+		var dopo: int = m.punti(i).tot
+		g.carte.append(id0)
+		return 2.0 * Motore.C[id0].m - (prima - dopo) - _extra_capo(m, i, id0) * .5
 	if g.pend.k == "recluta":
 		if z[0] < 0:
 			return .5
@@ -124,9 +146,13 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 			if Motore.C[id].col == "bianco":
 				v += _extra_capo(m, i, id)
 		1:
-			v = _valore_fase(m, i, z[2], z[3] + (z[4] if z.size() > 4 else 0))
+			v = _valore_fase(m, i, z[2], z[3] + (z[4] if z.size() > 4 else 0), z[5] if z.size() > 5 else 0, id)
 			# meglio usare per la meraviglia una carta che non serve a nessuno
 			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val")
+			# urgenza: tante fasi da fare e pochi turni rimasti
+			var restano: int = m.fasi_di(g).size() - int(g.fasi)
+			var turni: float = (3 - S.era) * int(S.get("turni", 6)) + (int(S.get("turni", 6)) + 1 - S.turno)
+			v += w("urg") * restano * 6.0 / maxf(turni, 1.0)
 		2:
 			v = 3.0 * _val_moneta(S.era, g.monete) - w("vendi")
 			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val")
@@ -188,19 +214,58 @@ static func _futuro(m: Motore, i: int, c: Dictionary, sci: Dictionary) -> float:
 	for f in m.fonti(g):
 		for ch in f[0]:
 			mie[ch] = mie.get(ch, 0.0) + 1.0 / f[0].length()
+	# quello che i vicini producono si può comprare: vale meno produrlo
+	var vic := {}
+	for j in [m.sx(i), m.dx(i)]:
+		for f in m.fonti(S.g[j]):
+			if f[1]:
+				for ch in f[0]:
+					vic[ch] = vic.get(ch, 0.0) + 1.0 / f[0].length()
+	# anche le fasi della meraviglia che mancano chiedono risorse
+	var dom2 := dom.duplicate()
+	var F := m.fasi_di(g)
+	for k in range(int(g.fasi), F.size()):
+		for ch in F[k].r:
+			dom2[ch] = dom2.get(ch, 0.0) + w("dom_mer")
 	for e in c.eff:
 		match e[0]:
 			"prod":
 				var o: String = e[1].replace("/", "")
 				var best := 0.0
 				for ch in o:
-					best = maxf(best, dom[ch] / (1.0 + mie.get(ch, 0.0) * 1.3))
+					best = maxf(best, dom2[ch] / (1.0 + mie.get(ch, 0.0) * 1.3 + vic.get(ch, 0.0) * w("vic_res")))
 				var peso := best * (1.0 + (o.length() - 1) * .25) * .85
 				v += peso * resto * w("res")
 			"comm":
 				v += resto * w("comm") * (1.0 if e[2] == "sd" else .66)
 			"scudi":
 				v += _valore_scudi(m, i, int(e[1]))
+			"debito_altri":
+				v += float(e[1]) * (S.n - 1) * .3
+			"debito_per":
+				var tot := 0
+				for j in S.n:
+					if j != i:
+						tot += m.conta(j, e[1], ["io"]) * int(e[2])
+				v += tot * .3
+			"diplomazia":
+				var perdo := 0
+				for j in [m.sx(i), m.dx(i)]:
+					if m.scudi(j) > m.scudi(i):
+						perdo += 1
+				v += perdo * (1.0 + Motore.VITTORIA[era] * .5) + .3
+			"maschera":
+				if era < 3:
+					v += (3 - era) * w("sci0")
+			"prod_doppia", "prod_manca":
+				v += resto * w("res") * .9
+			"molo":
+				v += resto * .5
+			"fasi_senza_risorse":
+				var rest: int = m.fasi_di(g).size() - int(g.fasi)
+				v += rest * 1.5
+			"monete_vicini":
+				v -= float(e[1]) * 2.0 * w("vicino")
 			"sci":
 				if era < 3:
 					# un simbolo vale di più se ne arriveranno altri
@@ -234,14 +299,16 @@ static func _valore_scudi(m: Motore, i: int, n: int) -> float:
 			v += n * w("milf") * (3 - era) * (1.0 if mio + n >= suo else .5)
 	return v
 
-static func _valore_fase(m: Motore, i: int, ps: int, pd: int) -> float:
+static func _valore_fase(m: Motore, i: int, ps: int, pd: int, q := 0, carta := "") -> float:
 	var S := m.S
 	var g: Dictionary = S.g[i]
-	var F := m.fasi_di(g)
-	var e: Array = F[g.fasi].eff
+	var P := m.fasi_possibili(i)
+	var fp: Dictionary = P[clampi(q, 0, P.size() - 1)]
+	var e: Array = fp.eff
 	var prima := m.punti(i)
 	var sci := m.simboli(i)
 	g.fasi += 1
+	g.fatte.append({"i": fp.slot, "eff": e, "carta": carta if carta != "" else "deposito"})
 	g.monete -= ps + pd
 	var guad := 0
 	for x in e:
@@ -250,6 +317,7 @@ static func _valore_fase(m: Motore, i: int, ps: int, pd: int) -> float:
 	g.monete += guad
 	var dopo := m.punti(i)
 	g.fasi -= 1
+	g.fatte.pop_back()
 	g.monete += ps + pd - guad
 	var v := float(dopo.tot - prima.tot - (dopo.oro - prima.oro))
 	v += (guad - ps - pd) * _val_moneta(S.era, g.monete)
@@ -260,6 +328,24 @@ static func _valore_fase(m: Motore, i: int, ps: int, pd: int) -> float:
 			"scarti": v += 4.0 if S.scarti.size() > 3 else 2.0
 			"settima": v += 2.0 * (3 - S.era + 1)
 			"copia_gilda": v += 5.0
+			"maschera": v += 3.0
+			"monete_vicini": v -= float(x[1]) * w("vicino") * 2.0
+			"debito_altri": v += .6 * float(S.n - 1)
+			"diplomazia":
+				# non perdere i conflitti di quest'era
+				var perdo := 0
+				for j in [m.sx(i), m.dx(i)]:
+					if m.scudi(j) > m.scudi(i):
+						perdo += 1
+				v += perdo * (1.0 + Motore.VITTORIA[S.era] * .5) + .5
+			"prod_manca": v += (3.0 - S.era + 1.0) * w("res") * 2.0
+			"mummia":
+				var best := 0.0
+				for c in g.carte:
+					if Motore.C[c].col == "bianco":
+						best = maxf(best, 2.0 * Motore.C[c].m - 2.0)
+				v += best
+			"pv_colore_carta": pass
 	return v + w("fase")
 
 ## Valore di un leader per la partita che resta: punti di adesso più quanto crescerà
@@ -283,6 +369,10 @@ static func _extra_capo(m: Motore, i: int, id: String) -> float:
 			"pv_set": v += 2.0 * (resto - 1.0)
 			"pv_monete": v += 1.5 * (resto - 1.0)
 			"scarti": v += 2.5 if m.S.scarti.size() > 4 else .5
+			"bonus_banca": v += 1.2 * resto
+			"nera_gratis": v += 2.0 * resto
+			"semiramide": v += .7 * resto
+			"diplomazia": v += 1.5
 	return v
 
 ## Valore approssimato di una carta per un giocatore qualsiasi (senza pagare): serve per togliere carte ai vicini

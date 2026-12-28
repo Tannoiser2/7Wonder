@@ -259,7 +259,7 @@ func _prepara(q: String) -> void:
 						scelte.lati = D[k][1]
 						_prepara(modo), 200, 28, scelte.lati == D[k][1]), Rect2(40 + k * 214, by, 200, bh))
 			"esp":
-				var D := [["Leaders", "leaders"]]
+				var D := [["Leaders", "leaders"], ["Cities", "cities"], ["Wonder Pack", "wonderpack"]]
 				for k in D.size():
 					var att: bool = scelte.esp.has(D[k][1])
 					UI.metti(p, UI.bottone_carta(D[k][0] + (": sì" if att else ": no"), func():
@@ -422,7 +422,7 @@ func _avvia_partita() -> void:
 			gg.append({"uid": p.uid, "nome": p.nome, "ia": p.get("ia", false), "liv": scelte.liv, "col": gg.size(), "volto": p.get("volto", gg.size())})
 	guida = null
 	m = Motore.new()
-	m.nuova(gg, {"lati": scelte.lati, "esp": scelte.esp.duplicate()})
+	m.nuova(gg, {"lati": scelte.lati, "esp": scelte.esp.duplicate(), "mer": scelte.get("mer", [])})
 	_nuovo_codice()
 	_entra_gioco()
 func _avvia_tutorial() -> void:
@@ -505,9 +505,13 @@ func _azione(tipo: int, k: int) -> void:
 	if not _mio_turno():
 		return
 	var d: Dictionary = mia.pend
-	if tipo in [5, 6, 9]:
+	if tipo in [5, 6, 7, 8, 9]:
 		_invia([k])
 		return
+	var fq := 0
+	if tipo >= 100:
+		fq = tipo - 100
+		tipo = 1
 	if guida != null and not guida.permesso(tipo, k, mia):
 		tav.consiglio = guida.rimprovero()
 		suona("tocca")
@@ -517,9 +521,11 @@ func _azione(tipo: int, k: int) -> void:
 	var p := [0, 0, 0]
 	if tipo == 0 and o.c.size() > 0:
 		p = o.c[clampi(int(tav.pag.get(k, 0)) % maxi(o.c.size(), 1), 0, o.c.size() - 1)]
+	elif tipo == 1 and o.get("ff", []).size() > fq:
+		p = o.ff[fq][1][0]
 	elif tipo == 1 and o.f.size() > 0:
 		p = o.f[0]
-	_invia([tipo, k, p[0], p[1], p[2] if p.size() > 2 else 0])
+	_invia([tipo, k, p[0], p[1], p[2] if p.size() > 2 else 0, fq])
 func _invia(sc: Array) -> void:
 	var d: Variant = mia.get("pend")
 	if d == null:
@@ -551,7 +557,7 @@ func _comando(q: String) -> void:
 			var pk: String = mia.get("pend", {}).get("k", "")
 			if tav.cons_mossa.size() > 1 and pk != "scarti":
 				tav.sel = tav.cons_mossa[1]
-			elif pk == "draft" or pk == "recluta":
+			elif pk == "draft" or pk == "recluta" or pk == "mummia":
 				tav.sel = tav.cons_mossa[0]
 			suona("tocca")
 			_mostra()
@@ -954,9 +960,17 @@ func _finestra_citta(j: int) -> void:
 	p.add_child(pl)
 	var y := 126 + mw / Tavolo.RM
 	var F: Array = M.lati[g.lato]
+	var fatti := Tavolo.fasi_fatte(g)
+	if M.get("extra", 0) > 0:
+		UI.metti(p, UI.ricco("Non produce risorse: si comincia con %d monete in più." % int(M.extra), mw, 23), Rect2(36, y, mw, 40))
+		y += 40
+	if M.get("ordine_libero", false):
+		UI.metti(p, UI.ricco("Le fasi si costruiscono [b]in qualsiasi ordine[/b].", mw, 23), Rect2(36, y, mw, 40))
+		y += 40
 	for f in F.size():
-		var t := "[b]Fase %d%s[/b]: costa %s. %s" % [f + 1, " (costruita)" if f < int(g.fasi) else "", Motore.testo_costo(F[f].r), " ".join(F[f].eff.map(func(e): return Motore.testo_effetto(e)))]
-		var r := UI.ricco(t, mw, 23, UI.INCHIOSTRO if f < int(g.fasi) else UI.GRIGIO)
+		var costo := ("costa " + Motore.testo_costo(F[f].r, int(F[f].get("m", 0))) + ". ") if F[f].r != "" or int(F[f].get("m", 0)) > 0 else ""
+		var t := "[b]Fase %d%s[/b]: %s%s" % [f + 1, " (costruita)" if fatti.has(f) else "", costo, " ".join(F[f].eff.map(func(e): return Motore.testo_effetto(e)))]
+		var r := UI.ricco(t, mw, 23, UI.INCHIOSTRO if fatti.has(f) else UI.GRIGIO)
 		UI.metti(p, r, Rect2(36, y, mw, 60))
 		y += 58
 	var pu := m.punti(j) if m != null else {}
@@ -1295,8 +1309,13 @@ class Foglio extends Control:
 				if riga > k:
 					var val := str(int(mostra[k]))
 					UI.numero(self, Vector2(cx, (ys[k + 1] + hs[k + 1] / 2) * sy), val, int(52 * sy), UI.INCHIOSTRO, Color(1, 1, 1, .7))
-			if riga > 7 and int(P[i].get("bianco", 0)) != 0:
-				UI.numero(self, Vector2(cx, (ys[9] + hs[9] / 2) * sy), str(int(P[i].bianco)), int(46 * sy), UI.INCHIOSTRO, Color(1, 1, 1, .7))
+			# riga 8: Armada e Babel; riga 9: leader e carte nere
+			var r8: int = int(P[i].get("armada", 0)) + int(P[i].get("babel", 0))
+			if riga > 7 and (r8 != 0 or P[i].has("armada") or P[i].has("babel")):
+				UI.numero(self, Vector2(cx, (ys[8] + hs[8] / 2) * sy), str(r8), int(52 * sy), UI.INCHIOSTRO, Color(1, 1, 1, .7))
+			var r9: int = int(P[i].get("bianco", 0)) + int(P[i].get("nero", 0))
+			if riga > 7 and r9 != 0:
+				UI.numero(self, Vector2(cx, (ys[9] + hs[9] / 2) * sy), str(r9), int(46 * sy), UI.INCHIOSTRO, Color(1, 1, 1, .7))
 			if riga > 8:
 				var tot := str(int(P[i].tot))
 				var vince: bool = int(v.classifica[0]) == i

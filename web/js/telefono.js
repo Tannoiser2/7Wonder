@@ -9,7 +9,7 @@ let app = vera;
 let ditoGiu = false;
 let daRifare = false;
 const COLORI = ['#cc3d29', '#2673bf', '#459938', '#e0ab1f', '#8545a8', '#eb7821', '#249e9e'];
-const ORDINE = ['marrone', 'grigio', 'giallo', 'rosso', 'blu', 'verde', 'viola', 'bianco'];
+const ORDINE = ['marrone', 'grigio', 'giallo', 'rosso', 'blu', 'verde', 'viola', 'nero', 'bianco'];
 const ERE = ['', 'I', 'II', 'III'];
 
 let TESTI = {};
@@ -183,7 +183,7 @@ function paginaGioco() {
   app.appendChild(el('div', { classe: 'testa' }, [volto(io), el('div', { classe: 'nome', testo: io.nome }), ris('moneta', io.monete), ris('scudo', io.scudi), ris('militare', militare(io)),
     ris('punti', stato.fine ? stato.punti[mia.i].tot : io.ora)]));
   if (stato.fine) { paginaFine(mia); return; }
-  let t = `Era ${ERE[stato.era]} · turno ${Math.min(stato.turno, 6)}`;
+  let t = `Era ${ERE[stato.era]} · turno ${Math.min(stato.turno, stato.turni || 6)}`;
   if (d) {
     t = sel < 0 ? 'Tocca una carta per sceglierla' : 'Che cosa ne fai?';
     if (d.k === 'scarti') t = 'Alicarnasso: scegli una carta dagli scarti';
@@ -191,6 +191,8 @@ function paginaGioco() {
     else if (d.k === 'draft') t = 'Scegli il leader da tenere';
     else if (d.k === 'capo') t = sel < 0 ? 'Inizio dell\'era: gioca un leader' : 'Che cosa ne fai?';
     else if (d.k === 'recluta') t = 'Roma: puoi reclutare subito un leader';
+    else if (d.k === 'mummia') t = 'Abu Simbel: scegli il leader da mummificare';
+    else if (d.k === 'debito') t = 'Devi pagare: monete o debiti?';
   }
   else {
     const aspetta = stato.g.filter((g) => g.attesa).map((g) => g.nome);
@@ -222,6 +224,14 @@ function corpoMano(c, mia, io, d) {
   const O = mia.opz || [];
   const W = Math.min(620, window.innerWidth) - 16;
   const H = window.innerHeight;
+  if (d && d.k === 'debito') {
+    const due = mia.deve || 0;
+    const pu = Math.min(due, stato.g[mia.i].monete);
+    c.appendChild(el('div', { classe: 'nota', testo: `Devi pagare ${due} ${due === 1 ? 'moneta' : 'monete'} alla banca. Ogni moneta che non paghi diventa un debito: -1 punto a fine partita.` }));
+    return el('div', { classe: 'azioni' }, [el('div', { classe: 'riga' }, [
+      el('button', { testo: `Prendi ${due} ${due === 1 ? 'debito' : 'debiti'}`, tocca: () => invia(d, [0]) }),
+      el('button', { classe: 'ok', testo: `Paga ${pu}` + (due > pu ? ` e prendi ${due - pu} debiti` : ''), tocca: () => invia(d, [pu]) })])]);
+  }
   if (d && d.k === 'scarti') {
     const L = stato.sca || [];
     const ok = mia.ok_scarti || [];
@@ -249,7 +259,7 @@ function corpoMano(c, mia, io, d) {
     const o = O[k] || {};
     let nastro = '';
     let colN = 'bronzo';
-    if (d && d.k === 'draft') nastro = '';
+    if (d && (d.k === 'draft' || d.k === 'mummia')) nastro = '';
     else if (leader) { if (!o.c || !o.c.length) { nastro = 'Troppo caro'; colN = 'grigio'; } else nastro = o.m ? `Costa ${o.m}` : 'Gratis'; }
     else if (o.doppia) { nastro = 'Già costruita'; colN = 'grigio'; } else if (o.gratis) { nastro = o.gratis === 'catena' ? 'Gratis: catena' : 'Gratis: Ramses'; colN = 'verde'; } else if (!o.c || !o.c.length) { nastro = 'Non puoi costruirla'; colN = 'grigio'; } else {
       const tot = o.c[0][0] + o.c[0][1] + (o.m || 0);
@@ -263,8 +273,8 @@ function corpoMano(c, mia, io, d) {
     if ((mia.capi || []).length) c.appendChild(el('div', { classe: 'pile' }, [el('div', { classe: 'titoletto', style: 'color:var(--oro2);align-self:center', testo: 'I tuoi leader:' }), ...mia.capi.map((id) => carta(id, { style: 'width:62px' }))]));
     return null;
   }
-  if (d.k === 'draft') {
-    return el('div', { classe: 'azioni' }, [el('button', { classe: 'ok', disabled: sel < 0, testo: 'Tieni questo leader', tocca: () => invia(d, [sel]) })]);
+  if (d.k === 'draft' || d.k === 'mummia') {
+    return el('div', { classe: 'azioni' }, [el('button', { classe: 'ok', disabled: sel < 0, testo: d.k === 'mummia' ? 'Mummifica questo leader' : 'Tieni questo leader', tocca: () => invia(d, [sel]) })]);
   }
   if (d.k === 'recluta') {
     const o = O[sel] || {};
@@ -286,10 +296,18 @@ function corpoMano(c, mia, io, d) {
       B.push(el('button', { classe: 'ok', testo: 'Costruisci' + testoPaga(p, o.m || 0, mia.i), tocca: () => invia(d, [0, sel, p[0], p[1], p[2] || 0]) }));
       if (o.c.length > 1) B.push(el('button', { testo: `Altro modo di pagare (${ip + 1} di ${o.c.length})`, tocca: () => { pag[sel] = ip + 1; disegna(); } }));
     }
-    if (o.o) B.push(el('button', { classe: 'ok', testo: 'Costruisci gratis (Olimpia)', tocca: () => invia(d, [3, sel, 0, 0]) }));
+    if (o.o) B.push(el('button', { classe: 'ok', testo: (TESTI.carte?.[M[sel]]?.[3] === 'nero') ? 'Costruisci gratis (Caligola)' : 'Costruisci gratis (Olimpia)', tocca: () => invia(d, [3, sel, 0, 0, 0]) }));
   }
   const riga = [];
-  if (o.f && o.f.length) riga.push(el('button', { testo: 'Meraviglia' + testoPaga(o.f[0], 0, mia.i), tocca: () => invia(d, [1, sel, o.f[0][0], o.f[0][1], o.f[0][2] || 0]) }));
+  const FF = o.ff && o.ff.length ? o.ff : (o.f && o.f.length ? [[stato.g[mia.i].fasi, o.f, []]] : []);
+  FF.forEach((ff, q) => {
+    const p = ff[1][0];
+    let et = 'Meraviglia';
+    if (ff[2] && ff[2].length) et = `Copia fase ${ff[2][1] + 1} di ${TESTI.mer?.[stato.g[ff[2][0]].mer] || ''}`;
+    else if (FF.length > 1) et = `Fase ${ff[0] + 1}`;
+    const b = el('button', { testo: et + testoPaga(p, 0, mia.i), tocca: () => invia(d, [1, sel, p[0], p[1], p[2] || 0, q]) });
+    if (FF.length > 1) B.push(b); else riga.push(b);
+  });
   riga.push(el('button', { testo: 'Vendi: +3', tocca: () => invia(d, [2, sel, 0, 0, 0]) }));
   B.push(el('div', { classe: 'riga' }, riga));
   return el('div', { classe: 'azioni' }, B);
@@ -338,6 +356,7 @@ function paginaFine(mia) {
   app.appendChild(el('div', { classe: 'cosa', testo: pos === 1 ? 'Hai vinto! La tua civiltà è la più grande.' : `Sei ${pos}° su ${stato.g.length}. Vince ${stato.g[cl[0]].nome}.` }));
   const c = el('div', { classe: 'corpo' });
   const righe = [['', ''], ['Militari', 'mil'], ['Tesoro', 'oro'], ['Meraviglia', 'mer'], ['Civili', 'blu'], ['Commercio', 'giallo'], ['Scienza', 'verde'], ['Gilde', 'viola']];
+  if ((stato.esp || []).includes('cities')) righe.push(['Città', 'nero']);
   if ((stato.esp || []).includes('leaders')) righe.push(['Leader', 'bianco']);
   righe.push(['Totale', 'tot']);
   const t = el('table', {});

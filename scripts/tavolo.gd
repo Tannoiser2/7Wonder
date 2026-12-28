@@ -13,7 +13,7 @@ signal comando(q: String)
 
 const R := 520.0 / 801.0          # larghezza / altezza delle carte
 const RM := 1400.0 / 616.0        # larghezza / altezza delle plance
-const ORDINE := ["marrone", "grigio", "giallo", "rosso", "blu", "verde", "viola", "bianco"]
+const ORDINE := ["marrone", "grigio", "giallo", "rosso", "blu", "verde", "viola", "nero", "bianco"]
 
 var v := {}
 var io := -1
@@ -162,7 +162,7 @@ func _barra(r: Rect2) -> void:
 	elif v.fase == "settima":
 		t += " · settima carta"
 	else:
-		t += " · turno %d di 6" % mini(int(v.turno), 6)
+		t += " · turno %d di %d" % [mini(int(v.turno), int(v.get("turni", 6))), int(v.get("turni", 6))]
 	UI.scrivi(self, Vector2(20, 38), t, 30, UI.ORO_CHIARO, UI.font_titoli)
 	var x := 24 + UI.larghezza(t, 30, UI.font_titoli) + 30
 	if not v.fine:
@@ -299,6 +299,8 @@ func _intestazione(r: Rect2, j: int) -> void:
 	pezzi.append(["mil", mil])
 	pezzi.append(["scudo", int(g.scudi)])
 	pezzi.append(["moneta", int(g.monete)])
+	if int(g.get("debiti", 0)) > 0:
+		pezzi.append(["debito", -int(g.debiti)])
 	var ic := d * .86
 	var x_moneta := dx
 	for p in pezzi:
@@ -311,10 +313,16 @@ func _intestazione(r: Rect2, j: int) -> void:
 			"punti": draw_texture_rect(UI.icona("punti"), q, false)
 			"mil": draw_texture_rect(UI.icona("militare"), q.grow(-ic * .04), false)
 			"scudo": draw_texture_rect(UI.icona("scudo"), q, false)
+			"debito": draw_texture_rect(UI.icona("debito1"), q.grow(-ic * .05), false)
 			"moneta":
 				draw_texture_rect(UI.icona("moneta"), q.grow(-ic * .05), false)
 				x_moneta = dx
 		dx -= 12
+	if g.get("diplo", false):
+		dx -= ic + 4
+		draw_texture_rect(UI.icona("diplomazia"), Rect2(dx, r.get_center().y - ic / 2, ic, ic), false)
+		_zona(Rect2(dx, r.get_center().y - ic / 2, ic, ic), "citta", j)
+		dx -= 8
 	# variazione di monete appena avvenuta
 	if _monete.has(j):
 		var z: Array = _monete[j]
@@ -354,13 +362,20 @@ func _ritratto(c: Vector2, rr: float, g: Dictionary) -> void:
 		U.append(Vector2(.5 + cos(a) * .5, .5 + sin(a) * .5))
 	draw_colored_polygon(P, Color.WHITE, U, t)
 
+## Le caselle delle fasi costruite (la Grande Muraglia le costruisce in qualsiasi ordine)
+static func fasi_fatte(g: Dictionary) -> Array:
+	var F: Array = g.get("fatte", [])
+	if F.is_empty():
+		return range(int(g.fasi))
+	return F.map(func(f): return int(f.i))
 ## La plancia della meraviglia: le fasi costruite hanno sotto la carta dell'era, come sul tavolo
 func _plancia(r: Rect2, g: Dictionary, j: int) -> void:
 	var F: Array = Motore.MER[g.mer].lati[g.lato]
 	var nf := F.size()
 	var ora := Time.get_ticks_msec()
+	var fatti := fasi_fatte(g)
 	# carte sotto le fasi costruite: sporge il fondo del dorso dell'era, come sul tavolo
-	for f in int(g.fasi):
+	for f in fatti:
 		var cx := _centro_fase(r, nf, f)
 		var cw := r.size.x * .15
 		var vis := r.size.y * .12
@@ -372,7 +387,7 @@ func _plancia(r: Rect2, g: Dictionary, j: int) -> void:
 	for f in nf:
 		var cx := _centro_fase(r, nf, f)
 		var q := Rect2(cx - r.size.x / nf * .42, r.position.y + r.size.y * .73, r.size.x / nf * .84, r.size.y * .25)
-		if f < int(g.fasi):
+		if fatti.has(f):
 			draw_rect(q, Color(UI.ORO_CHIARO, .18))
 			draw_rect(q, UI.ORO_CHIARO, false, 2)
 			var ic := r.size.y * .20
@@ -488,6 +503,8 @@ func _informazioni(r: Rect2) -> void:
 		t = "Alicarnasso: scegli una carta dagli scarti da costruire gratis."
 	elif pend != null and pend.k == "settima":
 		t = "Babilonia: puoi giocare anche l'ultima carta."
+	elif pend != null and pend.k == "mummia":
+		t = "Abu Simbel: scegli il leader da mummificare. Perde il suo effetto e a fine partita vale il doppio del suo costo."
 	elif pend != null and pend.k == "draft" and not attesa:
 		t = "Scegli il leader da tenere: gli altri passano al vicino di destra. Alla fine ne avrai quattro."
 	elif pend != null and pend.k == "capo" and not attesa:
@@ -565,6 +582,20 @@ func _mano(r: Rect2) -> void:
 	if pend != null and pend.k == "scarti":
 		_scelta_scarti(r)
 		return
+	if pend != null and pend.k == "debito":
+		var due: int = int(mia.get("deve", 0))
+		var pu: int = mini(due, int(mia_g().get("monete", 0)))
+		var t := "Devi pagare %d %s alla banca. Ogni moneta che non paghi diventa un debito: -1 punto a fine partita." % [due, "moneta" if due == 1 else "monete"]
+		UI.scrivi(self, Vector2(r.position.x + (r.size.x - UI.larghezza(t, 26)) / 2, r.position.y + r.size.y * .35), t, 26, UI.PAPIRO, null, UI.NOTTE)
+		var w := 420.0
+		var b1 := Rect2(r.get_center().x - w - 12, r.position.y + r.size.y * .5, w, 60)
+		var b2 := Rect2(r.get_center().x + 12, b1.position.y, w, 60)
+		if pu > 0:
+			_pulsante(b1, "Paga %d%s" % [pu, (" e prendi %d debiti" % (due - pu)) if due > pu else ""], 24, true, b1.has_point(_mouse))
+			_zona(b1, "azione", [8, pu])
+		_pulsante(b2, "Prendi %d %s" % [due, "debito" if due == 1 else "debiti"], 24, false, b2.has_point(_mouse))
+		_zona(b2, "azione", [8, 0])
+		return
 	if M.is_empty():
 		var t := "Le tue carte arrivano all'inizio dell'era." if not v.fine else ""
 		UI.scrivi(self, r.position + Vector2(20, r.size.y / 2), t, 26, Color(UI.PAPIRO, .6), UI.font_corsivo)
@@ -578,7 +609,7 @@ func _mano(r: Rect2) -> void:
 		ch = cw / R
 	var x0 := r.position.x + (r.size.x - (cw + gap) * n + gap) / 2
 	var O: Array = mia.get("opz", [])
-	var draft: bool = pend != null and pend.k == "draft"
+	var draft: bool = pend != null and pend.k in ["draft", "mummia"]
 	var evid: Array = guida.get("evidenzia", [])
 	for k in n:
 		var su := k == sel
@@ -617,8 +648,9 @@ func _mano(r: Rect2) -> void:
 	if draft and sel >= 0 and sel < n:
 		var w := clampf(cw * 1.55, 260, 420)
 		var b := Rect2(clampf(x0 + sel * (cw + gap) + cw / 2 - w / 2, 10, size.x - w - 10), r.end.y - ch - 34 - 70, w, 54)
-		_pulsante(b, "Tieni questo leader", 24, true, b.has_point(_mouse))
-		_zona(b, "azione", [5, sel])
+		var mum: bool = pend.k == "mummia"
+		_pulsante(b, "Mummifica questo leader" if mum else "Tieni questo leader", 24, true, b.has_point(_mouse))
+		_zona(b, "azione", [7 if mum else 5, sel])
 	elif sel >= 0 and sel < n and O.size() > sel:
 		_azioni(Rect2(x0 + sel * (cw + gap), r.end.y - ch - 34, cw, ch), sel, O[sel])
 
@@ -633,6 +665,8 @@ func _nastro(q: Rect2, t: String, col: Color) -> void:
 	UI.scrivi(self, Vector2(b.position.x + (b.size.x - UI.larghezza(t, p)) / 2, b.position.y + h * .72), t, p, UI.PAPIRO)
 
 ## I pulsanti delle azioni sopra la carta scelta
+func mia_g() -> Dictionary:
+	return v.g[int(mia.i)] if mia.has("i") and int(mia.i) < v.g.size() else {}
 func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 	var B := []
 	var id: String = mia.mano[k]
@@ -653,11 +687,19 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 			var p: Array = o.c[ip]
 			B.append([_testo_paga("Costruisci", p, int(o.m)), [0, k], true])
 		if o.get("o", false):
-			B.append(["Costruisci gratis (Olimpia)", [3, k], true])
+			B.append(["Costruisci gratis (Caligola)" if Motore.C[id].col == "nero" else "Costruisci gratis (Olimpia)", [3, k], true])
 	if pk != "recluta":
-		if not o.f.is_empty():
-			var fp: Array = o.f[0]
-			B.append([_testo_paga("Fase della meraviglia", fp, 0), [1, k], false])
+		var FF: Array = o.get("ff", [])
+		if FF.is_empty() and not o.f.is_empty():
+			FF = [[int(mia_g().get("fasi", 0)), o.f, []]]
+		for q2 in FF.size():
+			var ff: Array = FF[q2]
+			var et := "Fase della meraviglia"
+			if ff.size() > 2 and not (ff[2] as Array).is_empty():
+				et = "Fase %d (copia %s)" % [int(ff[0]) + 1, Motore.MER[v.g[int(ff[2][0])].mer].nome] if FF.size() == 1 else "Copia la fase %d di %s" % [int(ff[2][1]) + 1, Motore.MER[v.g[int(ff[2][0])].mer].nome]
+			elif FF.size() > 1:
+				et = "Fase %d della meraviglia" % (int(ff[0]) + 1)
+			B.append([_testo_paga(et, ff[1][0], 0), [100 + q2, k], false])
 		B.append(["Vendi: +3 monete", [2, k], false])
 	var w := clampf(q.size.x * 1.55, 260, 420)
 	var bh := 50.0
