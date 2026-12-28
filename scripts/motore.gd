@@ -10,6 +10,50 @@ const COLORI := ["marrone", "grigio", "blu", "giallo", "rosso", "verde", "viola"
 const NOMI_COL := {"marrone": "materie prime", "grigio": "manufatti", "blu": "edifici civili", "giallo": "edifici commerciali",
 	"rosso": "edifici militari", "verde": "edifici scientifici", "viola": "gilde", "bianco": "leader", "nero": "carte nere"}
 const VITTORIA := [0, 1, 3, 5]
+## Babele: le 24 tessere della torre (numero -> testo)
+const TESSERE := {
+	1: "Chi costruisce una carta rossa paga in più alla banca tante monete quante l'era.",
+	2: "Le carte rosse si costruiscono senza pagare le risorse (le monete sì).",
+	3: "Le carte marroni doppie o a scelta non producono nulla.",
+	4: "Empori, Mercato, Caravanserraglio e Foro non hanno effetto.",
+	5: "Chi costruisce una carta blu riceve tante monete quante l'era.",
+	6: "Chi costruisce una carta blu paga in più alla banca tante monete quante l'era.",
+	7: "Le catene valgono anche con gli edifici dei due vicini.",
+	8: "Le carte blu non si pagano con le risorse: si paga una moneta per ogni risorsa del costo.",
+	9: "Comprare manufatti dai vicini costa 1 moneta in meno.",
+	10: "Comprare manufatti dai vicini costa 1 moneta in più.",
+	11: "Comprare materie prime dai vicini costa 1 moneta in meno.",
+	12: "Comprare materie prime dai vicini costa 1 moneta in più.",
+	13: "Chi costruisce gratis con una catena paga alla banca tante monete quante l'era.",
+	14: "Chi costruisce gratis con una catena riceve tante monete quante l'era.",
+	15: "Le fasi della meraviglia si costruiscono senza pagare le risorse (le monete sì).",
+	16: "Chi costruisce una fase della meraviglia paga in più alla banca tante monete quante l'era.",
+	17: "Ogni turno ognuno ha gratis un legno o una pietra.",
+	18: "Ogni turno ognuno ha gratis un minerale o un'argilla.",
+	19: "I segnalini di vittoria valgono meno: niente invece di 1, 1 invece di 3, 3 invece di 5.",
+	20: "Le carte marroni con una sola risorsa ne producono quante ne servono.",
+	21: "Ogni turno ognuno ha gratis un vetro, un tessuto o un papiro.",
+	22: "Chi perde un conflitto prende due segnalini di sconfitta invece di uno.",
+	23: "Le gilde non si pagano con le risorse: si paga una moneta per ogni risorsa del costo.",
+	24: "Chi costruisce una gilda riceve 5 monete."}
+## Babele: i Grandi progetti. pen: penalità per chi non partecipa se il progetto fallisce; prem: premio per ogni pedina
+const PROGETTI := {
+	"fabbrica": {"nome": "Fabbrica", "era": 1, "col": "marrone", "m": 2, "r": "", "pen": ["scarta", "grigio"], "prem": ["jolly", 1]},
+	"strada_bastioni": {"nome": "Strada dei bastioni", "era": 1, "col": "giallo", "m": 1, "r": "S", "pen": ["monete"], "prem": ["monete", 4]},
+	"gru": {"nome": "Gru", "era": 1, "col": "verde", "m": 1, "r": "", "pen": ["scarta", "marrone"], "prem": ["edificio", 1]},
+	"doppie_mura": {"nome": "Doppie mura", "era": 1, "col": "rosso", "m": 1, "r": "", "pen": ["base"], "prem": ["vittoria", 1]},
+	"belvedere": {"nome": "Belvedere", "era": 1, "col": "blu", "m": 1, "r": "C", "pen": ["scarta", "rosso"], "prem": ["fase", 1]},
+	"fonderia": {"nome": "Fonderia", "era": 2, "col": "marrone", "m": 2, "r": "", "pen": ["scarta", "grigio"], "prem": ["pv_fasi", 1]},
+	"porto_fluviale": {"nome": "Porto fluviale", "era": 2, "col": "giallo", "m": 1, "r": "L", "pen": ["monete"], "prem": ["monete", 6]},
+	"rete_fognaria": {"nome": "Rete fognaria", "era": 2, "col": "verde", "m": 2, "r": "", "pen": ["scarta", "rosso"], "prem": ["edificio", 1]},
+	"specchio_guerra": {"nome": "Specchio di guerra", "era": 2, "col": "rosso", "m": 2, "r": "G", "pen": ["scarta", "blu"], "prem": ["vittoria", 3]},
+	"obelisco": {"nome": "Obelisco", "era": 2, "col": "blu", "m": 1, "r": "P", "pen": ["scarta", "marrone"], "prem": ["scudi", 1]},
+	"serraglio": {"nome": "Serraglio", "era": 3, "col": "viola", "m": 4, "r": "", "pen": ["scarta", "verde"], "prem": ["pv_gilde", 1]},
+	"gran_bazar": {"nome": "Gran bazar", "era": 3, "col": "giallo", "m": 4, "r": "O", "pen": ["scarta", "rosso"], "prem": ["monete", 12]},
+	"archivi": {"nome": "Archivi", "era": 3, "col": "verde", "m": 4, "r": "", "pen": ["scarta", "blu"], "prem": ["pv_sci", 3]},
+	"archi_trionfali": {"nome": "Archi trionfali", "era": 3, "col": "blu", "m": 5, "r": "", "pen": ["vittorie"], "prem": ["scudi", 2]},
+	"trabucco": {"nome": "Trabucco gigante", "era": 3, "col": "rosso", "m": 5, "r": "W", "pen": ["monete"], "prem": ["vittoria", 5]}}
+const PUNTI_TESSERE := [0, 2, 5, 10]
 const SCI := ["co", "in", "ta"]
 const NOMI_SCI := {"co": "compasso", "in": "ingranaggio", "ta": "tavoletta", "jolly": "simbolo a scelta"}
 
@@ -67,13 +111,34 @@ func nuova(gg: Array, opz := {}) -> void:
 			"caso": lato = randi() % 2
 		var g := {"nome": str(p.get("nome", "Giocatore")), "uid": str(p.get("uid", "")), "ia": bool(p.get("ia", false)), "liv": int(p.get("liv", 2)),
 			"col": int(p.get("col", i)), "volto": int(p.get("volto", i)), "mer": M[i], "lato": lato, "fasi": 0, "carte": [], "monete": 3,
-			"mil": [], "mano": [], "scelta": null, "pend": null, "gratis_era": -1, "ultima": null, "pagato": [0, 0], "capi": [], "capi_mano": [], "fatte": [], "mummie": [], "debiti": 0, "diplo": 0, "deve": 0, "semi": 0}
+			"mil": [], "mano": [], "scelta": null, "pend": null, "gratis_era": -1, "ultima": null, "pagato": [0, 0], "capi": [], "capi_mano": [], "fatte": [], "mummie": [], "debiti": 0, "diplo": 0, "deve": 0, "semi": 0,
+			"tessere": [], "tess_mano": [], "tess_fatte": 0, "part": 0, "jolly": 0, "gratis_ed": 0, "gratis_fase": 0, "scudi_extra": 0, "premi": [], "penalita": 0}
 		if esp.has("leaders"):
 			g.monete = 6
 		g.monete += int(MER[g.mer].get("extra", 0))
 		S.g.append(g)
 	S.mazzi = opz.get("mazzi", {})
 	_log("Comincia la partita: %s." % ", ".join(S.g.map(func(g): return "%s con %s (%s)" % [g.nome, MER[g.mer].nome, "lato A" if g.lato == 0 else "lato B"])))
+	S.torre = []
+	if esp.has("torre"):
+		# Babele: tre tessere a testa; se ne tiene una e si passano le altre a sinistra
+		var T := range(1, 25)
+		T.shuffle()
+		for i in n:
+			S.g[i].tess_mano = [T.pop_back(), T.pop_back(), T.pop_back()]
+		S.fase = "draft"
+		S.momento = "draft"
+		for i in n:
+			S.g[i].pend = _decisione(i, "babele")
+		_log("Ognuno sceglie le sue tessere della Torre di Babele: se ne tiene una e passa le altre a sinistra.")
+		S.ev += 1
+		return
+	_draft_capi()
+
+## Dopo le tessere di Babele, i leader (se ci sono), poi la prima era
+func _draft_capi() -> void:
+	var n: int = S.n
+	var esp: Array = S.get("esp", [])
 	if esp.has("leaders"):
 		# ognuno riceve 4 leader, ne tiene uno e passa gli altri a destra, finché ne ha 4
 		var L := C.keys().filter(func(k): return C[k].col == "bianco" and (C[k].esp == "leaders" or (esp.has(C[k].esp) and esp.has(C[k].get("serve", "leaders")))))
@@ -128,6 +193,14 @@ func _inizia_era() -> void:
 	for i in n:
 		S.g[i].mano = M.slice(i * k, i * k + k)
 	S.turni = k - 1
+	# Babele: il Grande progetto dell'era
+	if S.get("esp", []).has("progetti"):
+		var P := PROGETTI.keys().filter(func(x): return int(PROGETTI[x].era) == int(S.era))
+		S.progetto = P.pick_random()
+		S.pedine = n - 1
+		for g in S.g:
+			g.part = 0
+		_log("Grande progetto dell'Era %s: %s (carte %s)." % [["", "I", "II", "III"][S.era], PROGETTI[S.progetto].nome, NOMI_COL[PROGETTI[S.progetto].col]])
 	S.turno = 1
 	_log("Era %s: si passano le carte verso %s." % [["", "I", "II", "III"][S.era], "sinistra" if S.era != 2 else "destra"])
 	if S.get("esp", []).has("leaders") and S.g.any(func(g): return g.capi.size() > 0):
@@ -154,6 +227,15 @@ func _chiedi_tutti() -> void:
 func _decisione(i: int, k: String) -> Dictionary:
 	S.nd += 1
 	return {"k": k, "nd": S.nd}
+
+# ---------------------------------------------------------------- Babele
+## Le tessere attive: le ultime 3 (fino a 4 giocatori) o 4 costruite
+func tessere_attive() -> Array:
+	var T: Array = S.get("torre", [])
+	var k := 3 if int(S.n) <= 4 else 4
+	return T.slice(maxi(0, T.size() - k))
+func torre(n: int) -> bool:
+	return S.get("torre", []).size() > 0 and tessere_attive().has(n)
 
 # ---------------------------------------------------------------- vicini, produzione, prezzi
 func sx(i: int) -> int:
@@ -210,6 +292,8 @@ func effetti(g: Dictionary) -> Array:
 	var E := []
 	for id in g.carte:
 		E += C[id].eff
+	if g.get("senza_base", false):
+		return E + eff_fasi(g)
 	return E + eff_fasi(g) + MER[g.mer].get("base", [[], []])[g.lato]
 func ha_eff(g: Dictionary, k: String, a: Variant = null) -> bool:
 	for e in effetti(g):
@@ -225,13 +309,27 @@ func somma_eff(g: Dictionary, k: String) -> int:
 
 ## Fonti di risorse: [opzioni, vendibile]. Ogni fonte dà una risorsa per turno.
 func fonti(g: Dictionary) -> Array:
-	var F := [[MER[g.mer].ris, true]] if MER[g.mer].ris != "" else []
+	var F := [[MER[g.mer].ris, true]] if MER[g.mer].ris != "" and not g.get("senza_base", false) else []
+	var t3 := torre(3)
+	var t4 := torre(4)
+	var t20 := torre(20)
 	for id in g.carte:
 		var c: Dictionary = C[id]
+		var np: int = c.eff.filter(func(x): return x[0] == "prod").size()
 		for e in c.eff:
 			if e[0] == "prod":
+				if c.col == "marrone" and t3 and (np > 1 or e[1].contains("/")):
+					continue
+				if c.col == "giallo" and t4:
+					continue
 				var vend: bool = c.col in ["marrone", "grigio"] and (e.size() < 3 or e[2] != "no")
 				F.append([e[1].replace("/", ""), vend])
+				if t20 and c.col == "marrone" and np == 1 and e[1].length() == 1:
+					for x in 5:
+						F.append([e[1], vend])
+	for t in [[17, "WS"], [18, "OC"], [21, "GLP"]]:
+		if torre(t[0]):
+			F.append([t[1], false])
 	for e in eff_fasi(g):
 		if e[0] == "prod":
 			F.append([e[1].replace("/", ""), false])
@@ -240,7 +338,7 @@ func fonti(g: Dictionary) -> Array:
 	for e in effetti(g):
 		if e[0] == "prod_manca" or e[0] == "prod_doppia":
 			# la Grande Muraglia: una risorsa che la città non produce con le carte marroni e grigie o la plancia
-			var ha: String = MER[g.mer].ris
+			var ha: String = MER[g.mer].ris if not g.get("senza_base", false) else ""
 			for id in g.carte:
 				if C[id].col in ["marrone", "grigio"]:
 					for x in C[id].eff:
@@ -270,10 +368,17 @@ func pietre(g: Dictionary) -> int:
 ## Prezzo di una risorsa comprata dal vicino a sinistra o a destra
 func prezzo(i: int, lato: String, r: String) -> int:
 	var cat := "grezze" if GREZZE.contains(r) else "lavorate"
-	for e in effetti(S.g[i]):
-		if e[0] == "comm" and e[1] == cat and (e[2] == "sd" or e[2] == lato):
-			return 1
-	return 2
+	var p := 2
+	if not torre(4):
+		for e in effetti(S.g[i]):
+			if e[0] == "comm" and e[1] == cat and (e[2] == "sd" or e[2] == lato):
+				p = 1
+				break
+	if cat == "grezze":
+		p += (1 if torre(12) else 0) - (1 if torre(11) else 0)
+	else:
+		p += (1 if torre(10) else 0) - (1 if torre(9) else 0)
+	return maxi(0, p)
 
 ## Modi di pagare un costo in risorse: lista di [monete a sinistra, monete a destra, monete alla banca],
 ## solo quelli non peggiori di altri. Lista vuota: non si può pagare (mancano risorse anche comprandole).
@@ -382,8 +487,13 @@ func ha_costruito(g: Dictionary, id: String) -> bool:
 	return false
 ## Si costruisce gratis grazie alla catena?
 func catena(g: Dictionary, id: String) -> bool:
+	var tutte: Array = g.carte
+	if torre(7):
+		var i: int = S.g.find(g)
+		if i >= 0:
+			tutte = tutte + S.g[sx(i)].carte + S.g[dx(i)].carte
 	for x in C[id].da:
-		for y in g.carte:
+		for y in tutte:
 			if C[y].en == C[x].en:
 				return true
 	return false
@@ -409,24 +519,53 @@ func opzioni(i: int, id: String) -> Dictionary:
 		if o.m <= g.monete:
 			o.c = [[0, 0, 0]]
 	elif not o.doppia:
+		var era: int = int(S.era)
+		# Babele: tasse sulle carte rosse e blu
+		var tassa := era if (c.col == "rosso" and torre(1)) or (c.col == "blu" and torre(6)) else 0
 		if catena(g, id):
 			o.gratis = "catena"
-			o.c = [[0, 0, 0]]
-			o.m = 0
+			o.m = era if torre(13) else 0
+			o.c = [[0, 0, 0]] if o.m <= g.monete else []
 		elif ha_eff(g, "gratis_col", c.col):
 			o.gratis = "leader"
 			o.c = [[0, 0, 0]]
 			o.m = 0
-		elif c.m <= g.monete:
-			var P := pagamenti(i, c.r, ha_eff(g, "sconto", c.col))
-			o.c = P.filter(func(p): return p[0] + p[1] + p[2] + c.m <= g.monete)
+		else:
+			o.m = c.m + tassa
+			if o.m <= g.monete:
+				var P: Array
+				if c.col == "rosso" and torre(2):
+					P = [[0, 0, 0]]
+				elif (c.col == "blu" and torre(8)) or (c.col == "viola" and torre(23)):
+					P = [[0, 0, c.r.length()]]
+				else:
+					P = pagamenti(i, c.r, ha_eff(g, "sconto", c.col))
+				o.c = P.filter(func(p): return p[0] + p[1] + p[2] + o.m <= g.monete)
 		o.o = _olimpia(g) and o.gratis == ""
 		if c.col == "nero" and o.gratis == "" and ha_eff(g, "nera_gratis") and int(g.get("cal_era", 0)) != S.era:
 			o.o = true
+		if int(g.get("gratis_ed", 0)) > 0 and o.gratis == "":
+			o.o = true
+		# Babele: partecipare al Grande progetto costruendo una carta del suo colore
+		o.cp = []
+		var pr: String = S.get("progetto", "")
+		if pr != "" and int(S.get("pedine", 0)) > 0 and int(g.get("part", 0)) == 0 and (c.col == PROGETTI[pr].col or int(g.get("jolly", 0)) > 0):
+			var PR: Dictionary = PROGETTI[pr]
+			var rr: String = PR.r
+			var mm: int = int(PR.m) + int(o.m)
+			var serve_carta: bool = o.gratis == "" and not (c.col == "rosso" and torre(2)) and not ((c.col == "blu" and torre(8)) or (c.col == "viola" and torre(23)))
+			if serve_carta:
+				rr = c.r + rr
+			if mm <= g.monete:
+				var P2: Array = pagamenti(i, rr, serve_carta and ha_eff(g, "sconto", c.col))
+				if not serve_carta and o.c.size() > 0:
+					P2 = P2.map(func(p): return [p[0] + o.c[0][0], p[1] + o.c[0][1], p[2] + o.c[0][2]])
+				o.cp = P2.filter(func(p): return p[0] + p[1] + p[2] + mm <= g.monete)
+				o.cm = mm
 	o.ff = []
-	var senza_r := ha_eff(g, "fasi_senza_risorse")
+	var senza_r := ha_eff(g, "fasi_senza_risorse") or torre(15) or int(g.get("gratis_fase", 0)) > 0
 	for fp in fasi_possibili(i):
-		var fm: int = int(fp.get("m", 0))
+		var fm: int = int(fp.get("m", 0)) + (int(S.era) if torre(16) else 0)
 		var P := [[0, 0, 0]] if senza_r else pagamenti(i, fp.r, ha_eff(g, "sconto", "fasi"))
 		P = P.filter(func(p): return p[0] + p[1] + p[2] + fm <= g.monete)
 		if not P.is_empty():
@@ -464,9 +603,14 @@ func rispondi(i: int, sc: Array) -> bool:
 		var o := opzioni(i, id)
 		var fq := 0
 		var pag := [int(sc[2]) if sc.size() > 2 else 0, int(sc[3]) if sc.size() > 3 else 0, int(sc[4]) if sc.size() > 4 else 0]
+		var part := false
 		match tipo:
 			0:
-				if not o.c.has(pag):
+				if sc.size() > 6 and int(sc[6]) == 1 and o.get("cp", []).size() > 0:
+					part = true
+					if not o.cp.has(pag):
+						pag = o.cp[0]
+				elif not o.c.has(pag):
 					if o.c.is_empty():
 						return false
 					pag = o.c[0]
@@ -483,9 +627,15 @@ func rispondi(i: int, sc: Array) -> bool:
 				if not o.o:
 					return false
 				pag = [0, 0, 0]
+			4:
+				# Babele: si scarta la carta per costruire una tessera della torre
+				if g.tessere.is_empty() or d.k == "capo":
+					return false
+				pag = [0, 0, 0]
+				fq = clampi(int(sc[2]) if sc.size() > 2 else 0, 0, g.tessere.size() - 1)
 			_:
 				return false
-		g.scelta = {"t": tipo, "k": sc[1], "id": id, "pag": pag, "m": o.m, "gratis": o.gratis, "capo": d.k == "capo", "fq": fq}
+		g.scelta = {"t": tipo, "k": sc[1], "id": id, "pag": pag, "m": o.m, "gratis": o.gratis, "capo": d.k == "capo", "fq": fq, "part": part, "cm": int(o.get("cm", 0))}
 		g.pend = null
 		if d.k == "settima":
 			_risolvi([i])
@@ -532,6 +682,27 @@ func rispondi(i: int, sc: Array) -> bool:
 		g.pend = null
 		S.ev += 1
 		_avanza()
+		return true
+	if d.k == "babele":
+		var k: int = int(sc[0]) if sc.size() > 0 else -1
+		if k < 0 or k >= g.tess_mano.size():
+			return false
+		g.scelta = {"k": k}
+		g.pend = null
+		if S.g.all(func(x): return x.pend == null):
+			for x in S.g:
+				x.tessere.append(x.tess_mano[x.scelta.k])
+				x.tess_mano.remove_at(x.scelta.k)
+				x.scelta = null
+			if S.g[0].tess_mano.is_empty():
+				_draft_capi()
+			else:
+				# si passa a sinistra: si riceve dal vicino di destra
+				var mani: Array = S.g.map(func(x): return x.tess_mano)
+				for j in S.n:
+					S.g[j].tess_mano = mani[dx(j)]
+					S.g[j].pend = _decisione(j, "babele")
+		S.ev += 1
 		return true
 	if d.k == "debito":
 		var due: int = int(g.deve)
@@ -591,16 +762,21 @@ func _risolvi(L: Array) -> void:
 		g.pagato = [ps, pd]
 		match s.t:
 			0:
-				g.monete -= ps + pd + pb + int(s.m)
+				g.monete -= ps + pd + pb + (int(s.cm) if s.get("part", false) else int(s.m))
 			1:
 				var PP := fasi_possibili(i)
-				var fm: int = int(PP[clampi(int(s.get("fq", 0)), 0, PP.size() - 1)].get("m", 0)) if PP.size() > 0 else 0
+				var fp0: Dictionary = PP[clampi(int(s.get("fq", 0)), 0, PP.size() - 1)] if PP.size() > 0 else {}
+				var fm: int = int(fp0.get("m", 0)) + (int(S.era) if torre(16) else 0)
 				g.monete -= ps + pd + pb + fm
+				# gettone del Grande progetto: fase gratis
+				if int(g.get("gratis_fase", 0)) > 0 and fp0.size() > 0 and not (ha_eff(g, "fasi_senza_risorse") or torre(15)) and not pagamenti(i, fp0.r, ha_eff(g, "sconto", "fasi")).has([0, 0, 0]):
+					g.gratis_fase = int(g.gratis_fase) - 1
 		azioni.append([i, s.id, s.t, ps, pd])
 	# le monete arrivano ai vicini tutte insieme, dopo che tutti hanno pagato
 	for a in azioni:
 		S.g[sx(a[0])].monete += a[3]
 		S.g[dx(a[0])].monete += a[4]
+	var nuove_tessere := []
 	var dopo := []
 	for a in azioni:
 		var i: int = a[0]
@@ -621,8 +797,30 @@ func _risolvi(L: Array) -> void:
 				if a[2] == 3:
 					if C[id].col == "nero" and ha_eff(g, "nera_gratis") and int(g.get("cal_era", 0)) != S.era:
 						g.cal_era = S.era
-					else:
+					elif _olimpia(g):
 						g.gratis_era = S.era
+					else:
+						g.gratis_ed = int(g.get("gratis_ed", 0)) - 1
+				# Babele: partecipazione al Grande progetto
+				if s.get("part", false):
+					var PR: Dictionary = PROGETTI[S.progetto]
+					if int(S.pedine) > 0:
+						S.pedine = int(S.pedine) - 1
+						g.part = 1
+						if C[id].col != PR.col:
+							g.jolly = int(g.jolly) - 1
+						_log("%s partecipa al Grande progetto (%s)." % [g.nome, PR.nome])
+					else:
+						g.monete += int(PR.m)
+						_log("%s voleva partecipare al Grande progetto, ma le pedine sono finite." % g.nome)
+				# Babele: tessere che danno monete
+				var era2: int = int(S.era)
+				if C[id].col == "blu" and torre(5):
+					_banca(i, era2)
+				if s.gratis == "catena" and torre(14):
+					_banca(i, era2)
+				if C[id].col == "viola" and torre(24):
+					_banca(i, 5)
 				var spesa := ""
 				if C[id].col == "bianco":
 					spesa = (" pagando %d" % int(s.m)) if int(s.m) > 0 else " gratis"
@@ -655,6 +853,12 @@ func _risolvi(L: Array) -> void:
 					copia = ", copiando la fase %d di %s" % [int(fp.copia[1]) + 1, MER[S.g[fp.copia[0]].mer].nome]
 				_log("%s costruisce la fase %d della meraviglia%s%s." % [g.nome, int(fp.slot) + 1, copia, (" pagando %s" % _spesa(i, a[3], a[4], s.pag[2])) if a[3] + a[4] + s.pag[2] > 0 else ""])
 				dopo.append([i, e])
+			4:
+				S.scarti.append(id)
+				var t: int = g.tessere[clampi(int(s.get("fq", 0)), 0, g.tessere.size() - 1)]
+				g.tessere.erase(t)
+				g.tess_fatte = int(g.get("tess_fatte", 0)) + 1
+				nuove_tessere.append([t, i])
 			2:
 				if C[id].col != "bianco":
 					S.scarti.append(id)
@@ -665,6 +869,11 @@ func _risolvi(L: Array) -> void:
 	# effetti immediati dopo le costruzioni di tutti (le monete contano le carte appena costruite)
 	for z in dopo:
 		_immediati(z[0], z[1])
+	# le tessere di Babele si posano tutte insieme, in ordine di numero
+	nuove_tessere.sort_custom(func(a, b): return a[0] < b[0])
+	for z in nuove_tessere:
+		S.torre.append(z[0])
+		_log("%s costruisce la tessera %d della Torre di Babele: %s" % [S.g[z[1]].nome, z[0], TESSERE[z[0]]])
 	S.storia.append({"era": S.era, "turno": S.turno, "a": azioni})
 func somma_eff_tranne(g: Dictionary, k: String, id: String) -> int:
 	var n := 0
@@ -878,6 +1087,7 @@ func _chiudi_era() -> void:
 			t.append("%s batte %s (%d a %d)" % [S.g[e[0]].nome, S.g[e[1]].nome, e[2], e[3]])
 	_log("Conflitti dell'Era %s: %s." % [["", "I", "II", "III"][S.era], "; ".join(t)])
 	S.storia.append({"era": S.era, "guerra": esiti})
+	_chiudi_progetto()
 	if S.era == 3:
 		for g in S.g:
 			g.capi = []
@@ -886,12 +1096,99 @@ func _chiudi_era() -> void:
 	S.era += 1
 	_inizia_era()
 
+## Babele: a fine era il Grande progetto riesce (tutte le pedine prese) o fallisce
+func _chiudi_progetto() -> void:
+	var pr: String = S.get("progetto", "")
+	if pr == "":
+		return
+	var PR: Dictionary = PROGETTI[pr]
+	if int(S.pedine) <= 0:
+		_log("Il Grande progetto %s è riuscito: i partecipanti ricevono il premio." % PR.nome)
+		for i in S.n:
+			var g: Dictionary = S.g[i]
+			for q in int(g.part):
+				_premio(i, PR.prem)
+	else:
+		_log("Il Grande progetto %s è fallito: chi non ha partecipato subisce la penalità." % PR.nome)
+		for i in S.n:
+			if int(S.g[i].part) == 0:
+				_penalita(i, PR.pen)
+	for g in S.g:
+		g.part = 0
+	S.progetto = ""
+func _premio(i: int, pr: Array) -> void:
+	var g: Dictionary = S.g[i]
+	match pr[0]:
+		"monete": _banca(i, int(pr[1]))
+		"jolly": g.jolly = int(g.jolly) + 1
+		"edificio": g.gratis_ed = int(g.gratis_ed) + 1
+		"fase": g.gratis_fase = int(g.gratis_fase) + 1
+		"scudi": g.scudi_extra = int(g.scudi_extra) + int(pr[1])
+		"vittoria": g.mil.append(int(pr[1]))
+		_: g.premi.append(pr)
+func _penalita(i: int, pen: Array) -> void:
+	var g: Dictionary = S.g[i]
+	var ok := false
+	match pen[0]:
+		"monete":
+			if int(g.monete) > 0:
+				_log("%s perde tutte le sue %d monete." % [g.nome, int(g.monete)])
+				g.monete = 0
+				ok = true
+		"scarta":
+			# si scarta la carta di quel colore che fa perdere meno punti
+			var L: Array = g.carte.filter(func(x): return C[x].col == pen[1])
+			if not L.is_empty():
+				var best := ""
+				var bv := 1 << 30
+				var prima: int = punti(i).tot
+				for x in L:
+					g.carte.erase(x)
+					var dv: int = prima - int(punti(i).tot)
+					g.carte.append(x)
+					if dv < bv:
+						bv = dv
+						best = x
+				g.carte.erase(best)
+				S.scarti.append(best)
+				_log("%s scarta %s." % [g.nome, C[best].nome])
+				ok = true
+		"vittorie":
+			var V: Array = g.mil.filter(func(x): return x > 0)
+			if V.size() >= 2:
+				V.sort()
+				g.mil.erase(V[0])
+				g.mil.erase(V[1])
+				_log("%s perde due segnalini di vittoria." % g.nome)
+				ok = true
+		"base":
+			if MER[g.mer].get("extra", 0) == 0 and not g.get("senza_base", false):
+				g.senza_base = true
+				_log("%s perde per sempre la risorsa e l'effetto di base della sua meraviglia." % g.nome)
+				ok = true
+			elif MER[g.mer].get("extra", 0) > 0:
+				g.penalita = int(g.penalita) + 1
+				_log("%s prende un segnalino di penalità da 1 punto." % g.nome)
+				return
+	if not ok:
+		g.penalita = int(g.penalita) + int(S.era)
+		_log("%s non può pagare la penalità e prende un segnalino da %d %s." % [g.nome, int(S.era), "punto" if int(S.era) == 1 else "punti"])
+
 ## Chi vince prende il segnalino di vittoria; chi perde quello di sconfitta (Tomiri lo gira a chi l'ha battuta)
 func _vince(v: int, p: int) -> void:
-	S.g[v].mil.append(VITTORIA[S.era])
+	# Babele 19: segnalini di vittoria più bassi
+	var val: int = VITTORIA[S.era]
+	if torre(19):
+		val = [0, 0, 1, 3][S.era]
+	if val > 0:
+		S.g[v].mil.append(val)
 	var n := somma_eff(S.g[v], "su_vittoria")
 	if n > 0:
 		_banca(v, n)
+	var nsc := 2 if torre(22) else 1
+	for q in nsc:
+		_sconfitta(v, p)
+func _sconfitta(v: int, p: int) -> void:
 	if ha_eff(S.g[p], "tomiri"):
 		S.g[v].mil.append(-1)
 	else:
@@ -900,7 +1197,7 @@ func _vince(v: int, p: int) -> void:
 			S.g[p].semi = int(S.g[p].get("semi", 0)) + 1
 
 func scudi(i: int) -> int:
-	var n: int = int(S.g[i].get("semi", 0))
+	var n: int = int(S.g[i].get("semi", 0)) + int(S.g[i].get("scudi_extra", 0))
 	for e in effetti(S.g[i]):
 		if e[0] == "scudi":
 			n += int(e[1])
@@ -946,7 +1243,7 @@ static func scienza_maschere(s: Dictionary, bonus: int, disp: Array, n: int) -> 
 ## Punti per categoria: militare, tesoro, meraviglia, civili, commercio, gilde, scienza, leader, totale
 func punti(i: int) -> Dictionary:
 	var g: Dictionary = S.g[i]
-	var p := {"mil": 0, "oro": 0, "mer": 0, "blu": 0, "giallo": 0, "viola": 0, "verde": 0, "bianco": 0, "nero": 0}
+	var p := {"mil": 0, "oro": 0, "mer": 0, "blu": 0, "giallo": 0, "viola": 0, "verde": 0, "bianco": 0, "nero": 0, "babel": 0}
 	for x in g.mil:
 		p.mil += x
 	p.oro = int(g.monete) / 3 - int(g.get("debiti", 0))
@@ -1009,7 +1306,18 @@ func punti(i: int) -> Dictionary:
 		p.verde = scienza_maschere(s, bonus_set, disp, masc)
 	else:
 		p.verde = punti_scienza(s, bonus_set)
-	p.tot = p.mil + p.oro + p.mer + p.blu + p.giallo + p.viola + p.verde + p.bianco + p.nero
+	# Babele: tessere costruite, premi dei Grandi progetti, penalità
+	var esp: Array = S.get("esp", [])
+	if esp.has("torre") or esp.has("progetti"):
+		p.babel = PUNTI_TESSERE[mini(int(g.get("tess_fatte", 0)), 3)] - int(g.get("penalita", 0))
+		for pr in g.get("premi", []):
+			match pr[0]:
+				"pv_fasi": p.babel += int(g.fasi)
+				"pv_gilde": p.babel += conta(i, "viola", ["io", "sx", "dx"])
+				"pv_sci":
+					var ss := simboli(i)
+					p.babel += mini(ss.co, mini(ss.in, ss.ta)) * int(pr[1])
+	p.tot = p.mil + p.oro + p.mer + p.blu + p.giallo + p.viola + p.verde + p.bianco + p.nero + p.babel
 	p.copia = copia
 	return p
 ## Punti di fine partita di un effetto
@@ -1140,6 +1448,26 @@ static func testo_effetto(e: Array) -> String:
 		"copia_fase": return "Copia costo ed effetto della %s fase della meraviglia del vicino a %s." % [["prima", "seconda"][int(e[2])] if int(e[2]) >= 0 else "ultima", "sinistra" if e[1] == "sx" else "destra"]
 		"recluta": return "Recluti subito un leader della tua mano, pagandolo."
 	return ""
+static func testo_premio(pr: Array) -> String:
+	match pr[0]:
+		"monete": return "%d monete per ogni pedina." % pr[1]
+		"jolly": return "un gettone per partecipare a un altro Grande progetto di qualsiasi colore."
+		"edificio": return "un gettone per costruire gratis un edificio."
+		"fase": return "un gettone per costruire una fase della meraviglia senza pagare le risorse."
+		"scudi": return "%d %s in più in ogni conflitto." % [pr[1], "scudo" if int(pr[1]) == 1 else "scudi"]
+		"vittoria": return "un segnalino di vittoria da %d." % pr[1]
+		"pv_fasi": return "a fine partita 1 punto per ogni fase della tua meraviglia."
+		"pv_gilde": return "a fine partita 1 punto per ogni gilda tua e dei vicini."
+		"pv_sci": return "a fine partita 3 punti per ogni tris di simboli scientifici."
+	return ""
+static func testo_penalita(pen: Array) -> String:
+	var t := ""
+	match pen[0]:
+		"monete": t = "perde tutte le sue monete."
+		"scarta": t = "scarta una sua %s." % _cosa(pen[1])
+		"vittorie": t = "perde due segnalini di vittoria."
+		"base": t = "perde per sempre la risorsa e l'effetto di base della sua meraviglia."
+	return t + " Chi non può pagare prende un segnalino di penalità da tanti punti quanti l'era."
 static func _plurale_col(c: String) -> String:
 	match c:
 		"rosso": return "le carte rosse"

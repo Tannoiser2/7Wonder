@@ -230,8 +230,8 @@ func _prepara(q: String) -> void:
 		R.append(["Scegli il tuo ritratto", "volto"])
 	else:
 		R.append(["I nomi si scrivono sui telefoni. Si gioca da 3 a 7: i posti vuoti si possono dare alla IA.", ""])
-	var rh := minf(hp / R.size(), 172.0)
-	var yy := (hp - rh * R.size()) / 2
+	var rh := minf(hp / (R.size() + .5), 172.0)
+	var yy := (hp - rh * (R.size() + .5)) / 2
 	for z in R:
 		if z[1] == "":
 			UI.metti(p, UI.paragrafo(z[0], lw - 80, 28), Rect2(40, yy + 10, lw - 80, rh))
@@ -259,15 +259,32 @@ func _prepara(q: String) -> void:
 						scelte.lati = D[k][1]
 						_prepara(modo), 200, 28, scelte.lati == D[k][1]), Rect2(40 + k * 214, by, 200, bh))
 			"esp":
-				var D := [["Leaders", "leaders"], ["Cities", "cities"], ["Wonder Pack", "wonderpack"]]
+				# le espansioni attive sono i pulsanti scuri; se non stanno in una riga vanno su due
+				var D := [["Leaders", "leaders"], ["Cities", "cities"], ["Wonder Pack", "wonderpack"], ["Torre di Babele", "torre"], ["Grandi progetti", "progetti"]]
+				var larg := []
+				var tot := 0.0
+				for z2 in D:
+					var w2 := UI.larghezza(z2[0], 24, UI.font_titoli) + 40
+					larg.append(w2)
+					tot += w2 + 12
+				var due := tot > lw - 80
+				var hb := bh if not due else (rh * 1.5 - 62) / 2.0 - 4
+				var xb := 40.0
+				var yb := by
 				for k in D.size():
+					if due and xb + larg[k] > lw - 40:
+						xb = 40.0
+						yb += hb + 8
 					var att: bool = scelte.esp.has(D[k][1])
-					UI.metti(p, UI.bottone_carta(D[k][0] + (": sì" if att else ": no"), func():
+					UI.metti(p, UI.bottone_carta(D[k][0], func():
 						if scelte.esp.has(D[k][1]):
 							scelte.esp.erase(D[k][1])
 						else:
 							scelte.esp.append(D[k][1])
-						_prepara(modo), 260, 28, att), Rect2(40 + k * 274, by, 260, bh))
+						_prepara(modo), larg[k], 24, att), Rect2(xb, yb, larg[k], hb))
+					xb += larg[k] + 12
+				if due:
+					yy += rh * .5
 			"nome":
 				var e := _campo("Il tuo nome", scelte.nome, 14, 32)
 				e.text_changed.connect(func(t): scelte.nome = t)
@@ -500,13 +517,32 @@ func _mano(k: int) -> void:
 		return
 	suona("tocca")
 	tav.sel = -1 if tav.sel == k else k
+	tav.tess_k = -1
 	_mostra()
 func _azione(tipo: int, k: int) -> void:
 	if not _mio_turno():
 		return
 	var d: Dictionary = mia.pend
-	if tipo in [5, 6, 7, 8, 9]:
+	if tipo in [5, 6, 7, 8, 9, 10]:
 		_invia([k])
+		return
+	if tipo >= 300:
+		var oc: Dictionary = mia.opz[k]
+		var pc: Array = oc.cp[0]
+		_invia([0, k, pc[0], pc[1], pc[2], 0, 1])
+		return
+	if tipo == 200:
+		tav.tess_k = k
+		_mostra()
+		return
+	if tipo == 11:
+		var kk: int = tav.tess_k
+		tav.tess_k = -1
+		_invia([4, kk, k])
+		return
+	if tipo == 12:
+		tav.tess_k = -1
+		_mostra()
 		return
 	var fq := 0
 	if tipo >= 100:
@@ -527,6 +563,7 @@ func _azione(tipo: int, k: int) -> void:
 		p = o.f[0]
 	_invia([tipo, k, p[0], p[1], p[2] if p.size() > 2 else 0, fq])
 func _invia(sc: Array) -> void:
+	tav.tess_k = -1
 	var d: Variant = mia.get("pend")
 	if d == null:
 		return
@@ -544,7 +581,7 @@ func _invia(sc: Array) -> void:
 func _consiglia() -> void:
 	if io < 0 or mia.get("pend") == null:
 		return
-	var q := Vista.motore(v, io, mia.get("mano", []), mia.pend, mia.get("capi", []))
+	var q := Vista.motore(v, io, mia.get("mano", []), mia.pend, mia.get("capi", []), mia)
 	var r := IA.scegli(q, io) if q.S.g[io].pend != null else []
 	if r.is_empty():
 		return
@@ -557,7 +594,7 @@ func _comando(q: String) -> void:
 			var pk: String = mia.get("pend", {}).get("k", "")
 			if tav.cons_mossa.size() > 1 and pk != "scarti":
 				tav.sel = tav.cons_mossa[1]
-			elif pk == "draft" or pk == "recluta" or pk == "mummia":
+			elif pk in ["draft", "recluta", "mummia", "babele"]:
 				tav.sel = tav.cons_mossa[0]
 			suona("tocca")
 			_mostra()
@@ -1004,8 +1041,53 @@ func _finestra_citta(j: int) -> void:
 		UI.metti(p, UI.testo("Nessun edificio costruito.", 28, UI.GRIGIO), Rect2(x0, 40, aw, 50))
 	UI.metti(p, UI.bottone("Chiudi", _chiudi_finestra, 220, 28), Rect2(W - 60 - 250, H - 48 - 90, 220, 66))
 ## Carta grande con la spiegazione
+## Babele: una tessera della torre o un Grande progetto, ingranditi con la spiegazione
+func _lente_babele(id: String) -> void:
+	var prima := finestra
+	var c := ColorRect.new()
+	c.color = Color(UI.NOTTE, .84)
+	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	strato.add_child(c)
+	c.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			finestra = prima
+			c.queue_free())
+	var W := _dim().x
+	var H := _dim().y
+	var tessera := id.begins_with("t:")
+	var chiave := id.substr(2)
+	var tex: Texture2D = UI.tessera(int(chiave)) if tessera else UI.progetto(chiave)
+	var w := minf(W * .5, 760.0) if not tessera else minf(H * .5, 460.0)
+	var h := w * tex.get_height() / tex.get_width()
+	var tw := minf(700.0, W - w - 120)
+	var x := (W - w - tw - 50) / 2
+	var im := UI.quadro(tex, Vector2(w, h))
+	im.position = Vector2(x, (H - h) / 2)
+	c.add_child(im)
+	var p := Panel.new()
+	p.mouse_filter = MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", UI.foglio(18, 0))
+	var ph := maxf(h, 360.0)
+	UI.metti(c, p, Rect2(x + w + 50, (H - ph) / 2, tw, ph))
+	var tit := ""
+	var t := ""
+	if tessera:
+		tit = "Tessera %s della torre" % chiave
+		t = Motore.TESSERE[int(chiave)] + "\n\nVale per tutti finché un'altra tessera non la copre."
+	else:
+		var PR: Dictionary = Motore.PROGETTI[chiave]
+		tit = PR.nome
+		t = "[b]Grande progetto dell'Era %s[/b], carte %s.\n\n" % [["", "I", "II", "III"][int(PR.era)], Motore.NOMI_COL[PR.col]]
+		t += "[b]Per partecipare[/b]: quando costruisci una %s paghi in più %s.\n\n" % [Motore._cosa(PR.col), Motore.testo_costo(PR.r, int(PR.m))]
+		t += "[b]Se riesce[/b] (tutte le pedine prese): %s\n\n" % Motore.testo_premio(PR.prem)
+		t += "[b]Se fallisce[/b], chi non ha partecipato: %s" % Motore.testo_penalita(PR.pen)
+	UI.metti(p, UI.titolo(tit, 40, UI.INCHIOSTRO), Rect2(30, 20, tw - 60, 60))
+	UI.metti(p, UI.ricco(t, tw - 60, 25), Rect2(30, 96, tw - 60, ph - 110))
 func _lente(id: String) -> void:
 	if id == "":
+		return
+	if id.begins_with("t:") or id.begins_with("p:"):
+		_lente_babele(id)
 		return
 	var prima := finestra
 	var c := ColorRect.new()

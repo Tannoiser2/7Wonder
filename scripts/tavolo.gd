@@ -170,6 +170,29 @@ func _barra(r: Rect2) -> void:
 		_freccia(Vector2(x + 20, 27), v.dir == "sx", 16, UI.ORO)
 		UI.scrivi(self, Vector2(x + 48, 36), d, 23, UI.PAPIRO)
 		x += 60 + UI.larghezza(d, 23)
+	# Babele: la torre (tessere attive) e il Grande progetto dell'era
+	var esp: Array = v.get("esp", [])
+	if esp.has("torre"):
+		UI.scrivi(self, Vector2(x, 36), "Torre:", 22, UI.ORO_CHIARO, UI.font_medio)
+		x += UI.larghezza("Torre:", 22) + 8
+		var att: Array = v.get("attive", [])
+		for k in (3 if v.g.size() <= 4 else 4):
+			var q := Rect2(x, 4, 46, 46)
+			if k < att.size():
+				draw_texture_rect(UI.tessera(int(att[k])), q, false)
+				_zona(q, "carta", "t:%d" % int(att[k]))
+			else:
+				draw_rect(q, Color(1, 1, 1, .08))
+				draw_rect(q, Color(UI.ORO, .5), false, 1)
+			x += 50
+		x += 16
+	if esp.has("progetti") and str(v.get("progetto", "")) != "":
+		var pq := Rect2(x, 4, 46 * 800.0 / 330.0, 46)
+		draw_texture_rect(UI.progetto(v.progetto), pq, false)
+		_zona(pq, "carta", "p:" + str(v.progetto))
+		x += pq.size.x + 8
+		var tp := "%d %s" % [int(v.pedine), "pedina" if int(v.pedine) == 1 else "pedine"]
+		UI.scrivi(self, Vector2(x, 36), tp, 22, UI.PAPIRO, UI.font_medio)
 	# pulsanti a destra
 	var B := [["Menu", "menu"], ["Regolamento", "regole"], ["Diario", "diario"], ["Scarti %d" % int(v.nsc), "scarti"]]
 	if v.fine:
@@ -503,6 +526,8 @@ func _informazioni(r: Rect2) -> void:
 		t = "Alicarnasso: scegli una carta dagli scarti da costruire gratis."
 	elif pend != null and pend.k == "settima":
 		t = "Babilonia: puoi giocare anche l'ultima carta."
+	elif pend != null and pend.k == "babele":
+		t = "Torre di Babele: scegli la tessera da tenere; le altre passano al vicino di sinistra. Alla fine ne avrai tre."
 	elif pend != null and pend.k == "mummia":
 		t = "Abu Simbel: scegli il leader da mummificare. Perde il suo effetto e a fine partita vale il doppio del suo costo."
 	elif pend != null and pend.k == "draft" and not attesa:
@@ -581,6 +606,41 @@ func _mano(r: Rect2) -> void:
 	var pend: Variant = mia.get("pend")
 	if pend != null and pend.k == "scarti":
 		_scelta_scarti(r)
+		return
+	if pend != null and tess_k >= 0 and pend.k in ["carta", "settima"]:
+		# scelta della tessera da costruire scartando la carta
+		var TT: Array = mia.get("tessere", [])
+		var sz2 := minf(r.size.y - 110, 240.0)
+		var x2 := r.get_center().x - (TT.size() * (sz2 + 24) - 24) / 2
+		UI.scrivi(self, Vector2(r.get_center().x - UI.larghezza("Quale tessera costruisci? La carta va negli scarti.", 26) / 2, r.position.y + 26), "Quale tessera costruisci? La carta va negli scarti.", 26, UI.ORO_CHIARO, null, UI.NOTTE)
+		for k in TT.size():
+			var q := Rect2(x2 + k * (sz2 + 24), r.position.y + 44, sz2, sz2)
+			draw_texture_rect(UI.tessera(int(TT[k])), q, false)
+			if q.has_point(_mouse):
+				draw_rect(q.grow(4), UI.ORO_CHIARO, false, 4)
+				var t2: String = Motore.TESSERE[int(TT[k])]
+				UI.scrivi(self, Vector2(r.get_center().x - UI.larghezza(t2, 22) / 2, r.end.y - 62), t2, 22, UI.PAPIRO, null, UI.NOTTE)
+			_zona(q, "azione", [11, k])
+		var b2 := Rect2(r.get_center().x - 130, r.end.y - 48, 260, 44)
+		_pulsante(b2, "Annulla", 22, false, b2.has_point(_mouse))
+		_zona(b2, "azione", [12, 0])
+		return
+	if pend != null and pend.k == "babele":
+		var TM: Array = mia.get("tess_mano", [])
+		var sz := minf(r.size.y - 90, 260.0)
+		var x0 := r.get_center().x - (TM.size() * (sz + 24) - 24) / 2
+		for k in TM.size():
+			var q := Rect2(x0 + k * (sz + 24), r.position.y + 10, sz, sz)
+			if k == sel:
+				draw_rect(q.grow(5), UI.ORO_CHIARO, false, 5)
+			draw_texture_rect(UI.tessera(int(TM[k])), q, false)
+			_zona(q, "mano", k)
+		if sel >= 0 and sel < TM.size():
+			var t: String = Motore.TESSERE[int(TM[sel])]
+			UI.scrivi(self, Vector2(r.get_center().x - UI.larghezza(t, 24) / 2, r.position.y + sz + 46), t, 24, UI.PAPIRO, null, UI.NOTTE)
+			var b := Rect2(r.get_center().x - 200, r.end.y - 50, 400, 48)
+			_pulsante(b, "Tieni questa tessera", 24, true, b.has_point(_mouse))
+			_zona(b, "azione", [10, sel])
 		return
 	if pend != null and pend.k == "debito":
 		var due: int = int(mia.get("deve", 0))
@@ -665,6 +725,7 @@ func _nastro(q: Rect2, t: String, col: Color) -> void:
 	UI.scrivi(self, Vector2(b.position.x + (b.size.x - UI.larghezza(t, p)) / 2, b.position.y + h * .72), t, p, UI.PAPIRO)
 
 ## I pulsanti delle azioni sopra la carta scelta
+var tess_k := -1
 func mia_g() -> Dictionary:
 	return v.g[int(mia.i)] if mia.has("i") and int(mia.i) < v.g.size() else {}
 func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
@@ -688,6 +749,9 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 			B.append([_testo_paga("Costruisci", p, int(o.m)), [0, k], true])
 		if o.get("o", false):
 			B.append(["Costruisci gratis (Caligola)" if Motore.C[id].col == "nero" else "Costruisci gratis (Olimpia)", [3, k], true])
+	if o.get("cp", []).size() > 0:
+		var PR: Dictionary = Motore.PROGETTI[str(v.progetto)]
+		B.append([_testo_paga("Costruisci e partecipa: %s" % PR.nome, o.cp[0], int(o.get("cm", 0))), [300, k], true])
 	if pk != "recluta":
 		var FF: Array = o.get("ff", [])
 		if FF.is_empty() and not o.f.is_empty():
@@ -701,6 +765,9 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 				et = "Fase %d della meraviglia" % (int(ff[0]) + 1)
 			B.append([_testo_paga(et, ff[1][0], 0), [100 + q2, k], false])
 		B.append(["Vendi: +3 monete", [2, k], false])
+		var TT: Array = mia.get("tessere", [])
+		if pk != "capo" and TT.size() > 0:
+			B.append(["Tessera della torre", [200, k], false])
 	var w := clampf(q.size.x * 1.55, 260, 420)
 	var bh := 50.0
 	var x := clampf(q.get_center().x - w / 2, 10, size.x - w - 10)

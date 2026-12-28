@@ -119,6 +119,38 @@ func _giro(a: Array) -> void:
 			await scatta("capi_sel")
 			avanza(3, 3)
 			await scatta("capi_era3")
+		"babele":
+			main.modo = "ia"
+			main.scelte.esp = ["torre", "progetti", "leaders"]
+			main.scelte.ia = 3
+			main.scelte.mer = []
+			main._prepara("ia")
+			await scatta("babele_prepara")
+			main._avvia_partita()
+			main._mano(1)
+			await scatta("babele_draft")
+			while main.m.S.g[0].pend != null and main.m.S.g[0].pend.k in ["babele", "draft"]:
+				for i in main.m.S.n:
+					if main.m.S.g[i].pend != null:
+						main.m.rispondi(i, IA.scegli(main.m, i))
+			avanza(1, 2)
+			main.m.S.torre = [2, 17, 9]
+			main.m.S.g[0].monete = 9
+			main._cambiato()
+			var ci := -1
+			for k in main.m.S.g[0].mano.size():
+				if main.m.opzioni(0, main.m.S.g[0].mano[k]).get("cp", []).size() > 0:
+					ci = k
+			main._mano(ci if ci >= 0 else 0)
+			await scatta("babele_azioni")
+			main._azione(200, ci if ci >= 0 else 0)
+			await scatta("babele_scelta_tessera")
+			main._azione(12, 0)
+			main._lente("p:" + main.m.S.progetto)
+			await scatta("babele_progetto")
+			main._chiudi_finestra()
+			main._lente("t:17")
+			await scatta("babele_tessera")
 		"cities":
 			main.modo = "ia"
 			main.scelte.esp = ["leaders", "cities"]

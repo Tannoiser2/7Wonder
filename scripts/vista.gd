@@ -4,7 +4,8 @@ class_name Vista
 
 static func fai(m: Motore) -> Dictionary:
 	var S := m.S
-	var v := {"n": S.ev, "era": S.era, "turno": S.turno, "fase": S.fase, "fine": S.fine, "nsc": S.scarti.size(), "sca": S.scarti, "esp": S.get("esp", []), "turni": int(S.get("turni", 6)),
+	var v := {"n": S.ev, "era": S.era, "turno": S.turno, "fase": S.fase, "fine": S.fine, "nsc": S.scarti.size(), "sca": S.scarti, "esp": S.get("esp", []), "turni": int(S.get("turni", 6)), "torre": S.get("torre", []), "attive": m.tessere_attive() if S.get("torre", []).size() > 0 else [],
+		"progetto": S.get("progetto", ""), "pedine": int(S.get("pedine", 0)),
 		"log": S.log.slice(-80), "g": [], "mani": {}, "guerra": [], "dir": "sx" if S.era != 2 else "dx"}
 	for st in S.storia.slice(-3):
 		if st.has("guerra") and int(st.era) == int(S.era) - 1 or (S.fine and st.has("guerra") and int(st.era) == 3):
@@ -21,15 +22,18 @@ static func fai(m: Motore) -> Dictionary:
 			"carte": g.carte, "monete": g.monete, "mil": g.mil, "scudi": m.scudi(i), "sci": [sc.co, sc.in, sc.ta, sc.jolly],
 			"ora": p.tot, "pronto": g.pend == null and S.fase == "scelta", "attesa": g.pend != null, "nmano": g.mano.size(),
 			"ultima": g.ultima, "pagato": g.pagato, "prod": _produzione(m, g), "fatte": g.get("fatte", []), "mummie": g.get("mummie", []),
-			"diplo": int(g.get("diplo", 0)) > 0, "ndiplo": int(g.get("diplo", 0)), "debiti": int(g.get("debiti", 0))})
+			"diplo": int(g.get("diplo", 0)) > 0, "ndiplo": int(g.get("diplo", 0)), "debiti": int(g.get("debiti", 0)),
+			"part": int(g.get("part", 0)), "ntess": g.get("tessere", []).size(), "tess_fatte": int(g.get("tess_fatte", 0)), "jolly": int(g.get("jolly", 0)),
+			"gratis_ed": int(g.get("gratis_ed", 0)), "gratis_fase": int(g.get("gratis_fase", 0)), "scudi_extra": int(g.get("scudi_extra", 0)), "premi": g.get("premi", []), "penalita": int(g.get("penalita", 0)), "senza_base": g.get("senza_base", false)})
 		v.g[-1].ncapi = g.capi.size()
 		if not g.ia:
-			var x := {"i": i, "pend": g.pend, "mano": g.mano if g.pend != null or S.fase == "scelta" else [], "capi": g.capi}
+			var x := {"i": i, "pend": g.pend, "mano": g.mano if g.pend != null or S.fase == "scelta" else [], "capi": g.capi, "tessere": g.get("tessere", [])}
 			if g.pend != null:
 				match g.pend.k:
 					"capo", "recluta": x.mano = g.capi
 					"draft": x.mano = g.capi_mano
 					"mummia": x.mano = g.carte.filter(func(c): return Motore.C[c].col == "bianco")
+					"babele": x.tess_mano = g.tess_mano
 				_opzioni(m, i, x)
 			v.mani[g.uid if g.uid != "" else "io"] = x
 	return v
@@ -46,7 +50,7 @@ static func _opzioni(m: Motore, i: int, x: Dictionary) -> void:
 	if g.pend.k == "debito":
 		x.deve = int(g.deve)
 		return
-	if g.pend.k == "draft" or g.pend.k == "mummia":
+	if g.pend.k == "draft" or g.pend.k == "mummia" or g.pend.k == "babele":
 		return
 	var O := []
 	for id in x.mano:
@@ -61,17 +65,22 @@ static func _produzione(m: Motore, g: Dictionary) -> Array:
 	return m.fonti(g)
 
 ## Un motore ricostruito da quello che si vede: serve ai consigli per chi gioca da ospite
-static func motore(v: Dictionary, io: int, mano: Array, pend: Variant, capi: Array = []) -> Motore:
+static func motore(v: Dictionary, io: int, mano: Array, pend: Variant, capi: Array = [], extra: Dictionary = {}) -> Motore:
 	var m := Motore.new()
-	m.S = {"n": v.g.size(), "era": v.era, "turno": v.turno, "fase": v.fase, "fine": false, "scarti": v.get("sca", []), "turni": int(v.get("turni", 6)), "log": [], "storia": [], "ev": 0, "nd": 0, "g": [], "opz": {}, "esp": v.get("esp", [])}
+	m.S = {"n": v.g.size(), "era": v.era, "turno": v.turno, "fase": v.fase, "fine": false, "scarti": v.get("sca", []), "turni": int(v.get("turni", 6)), "torre": v.get("torre", []), "progetto": v.get("progetto", ""), "pedine": int(v.get("pedine", 0)), "log": [], "storia": [], "ev": 0, "nd": 0, "g": [], "opz": {}, "esp": v.get("esp", [])}
 	var pk: String = pend.k if pend != null else ""
 	for i in v.g.size():
 		var a: Dictionary = v.g[i]
 		m.S.g.append({"nome": a.nome, "uid": a.uid, "ia": a.ia, "col": a.col, "volto": a.volto, "mer": a.mer, "lato": a.lato, "fasi": a.fasi,
 			"carte": a.carte.duplicate(), "monete": a.monete, "mil": a.mil.duplicate(), "mano": mano.duplicate() if i == io else [], "pend": pend if i == io else null,
-			"gratis_era": -1, "liv": 3, "scelta": null, "ultima": null, "pagato": [0, 0], "capi": [], "capi_mano": [], "fatte": a.get("fatte", []).duplicate(true), "mummie": a.get("mummie", []).duplicate(), "debiti": int(a.get("debiti", 0)), "diplo": int(a.get("ndiplo", 0)), "deve": 0, "semi": 0})
+			"gratis_era": -1, "liv": 3, "scelta": null, "ultima": null, "pagato": [0, 0], "capi": [], "capi_mano": [], "fatte": a.get("fatte", []).duplicate(true), "mummie": a.get("mummie", []).duplicate(), "debiti": int(a.get("debiti", 0)), "diplo": int(a.get("ndiplo", 0)), "deve": 0, "semi": 0,
+			"tessere": [], "tess_mano": [], "tess_fatte": int(a.get("tess_fatte", 0)), "part": int(a.get("part", 0)), "jolly": int(a.get("jolly", 0)), "gratis_ed": int(a.get("gratis_ed", 0)),
+			"gratis_fase": int(a.get("gratis_fase", 0)), "scudi_extra": int(a.get("scudi_extra", 0)), "premi": a.get("premi", []), "penalita": int(a.get("penalita", 0)), "senza_base": a.get("senza_base", false)})
 	var g: Dictionary = m.S.g[io]
 	g.capi = capi.duplicate()
+	g.tessere = extra.get("tessere", []).duplicate()
+	g.tess_mano = extra.get("tess_mano", []).duplicate()
+	g.deve = int(extra.get("deve", 0))
 	if pk in ["capo", "recluta"]:
 		g.capi = mano.duplicate()
 		g.mano = []

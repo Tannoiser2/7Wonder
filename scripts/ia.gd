@@ -63,6 +63,10 @@ static func mosse(m: Motore, i: int) -> Array:
 		for k in g.capi_mano.size():
 			L.append([k])
 		return L
+	if g.pend.k == "babele":
+		for k in g.tess_mano.size():
+			L.append([k])
+		return L
 	if g.pend.k == "recluta":
 		for k in g.capi.size():
 			if m.costo_capo(i, g.capi[k]) <= g.monete:
@@ -88,6 +92,12 @@ static func mosse(m: Motore, i: int) -> Array:
 		for q in o.ff.size():
 			var p: Array = o.ff[q][1][0]
 			L.append([1, k, p[0], p[1], p[2], q])
+		if o.get("cp", []).size() > 0:
+			var p2: Array = o.cp[0]
+			L.append([0, k, p2[0], p2[1], p2[2], 0, 1])
+		if g.get("tessere", []).size() > 0 and g.pend.k != "capo":
+			for t in g.tessere.size():
+				L.append([4, k, t])
 		if o.o:
 			L.append([3, k, 0, 0, 0])
 		L.append([2, k, 0, 0, 0])
@@ -124,6 +134,8 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 		return _valore_costruzione(m, i, S.scarti[z[0]], 0, 0, 0)
 	if g.pend.k == "draft":
 		return valore_capo(m, i, g.capi_mano[z[0]])
+	if g.pend.k == "babele":
+		return valore_tessera(m, i, g.tess_mano[z[0]])
 	if g.pend.k == "debito":
 		# un debito costa un punto; una moneta vale meno di un punto quasi sempre
 		return float(z[0]) * (1.0 - _val_moneta(S.era, g.monete))
@@ -148,8 +160,11 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 		0:
 			var o := m.opzioni(i, id)
 			var pb: int = z[4] if z.size() > 4 else 0
-			var spesa: int = z[2] + z[3] + pb + int(o.m)
+			var part: bool = z.size() > 6 and int(z[6]) == 1
+			var spesa: int = z[2] + z[3] + pb + (int(o.cm) if part else int(o.m))
 			v = _valore_costruzione(m, i, id, spesa, z[2], z[3])
+			if part:
+				v += _valore_partecipare(m, i)
 			if Motore.C[id].col == "bianco":
 				v += _extra_capo(m, i, id)
 		1:
@@ -163,6 +178,13 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 		2:
 			v = 3.0 * _val_moneta(S.era, g.monete) - w("vendi")
 			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val")
+		4:
+			# una tessera di Babele: punti delle tessere costruite e il suo effetto
+			var t: int = g.tessere[z[2]]
+			var nf: int = int(g.get("tess_fatte", 0))
+			v = float(Motore.PUNTI_TESSERE[mini(nf + 1, 3)] - Motore.PUNTI_TESSERE[mini(nf, 3)])
+			v += valore_tessera(m, i, t) * .6
+			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val") + 1.5
 		3:
 			v = _valore_costruzione(m, i, id, 0, 0, 0) + .3
 			# la costruzione gratuita conviene sulle carte care
@@ -355,6 +377,50 @@ static func _valore_fase(m: Motore, i: int, ps: int, pd: int, q := 0, carta := "
 			"pv_colore_carta": pass
 	return v + w("fase")
 
+## Babele: quanto conviene a me una tessera (rispetto agli altri)
+static func valore_tessera(m: Motore, i: int, t: int) -> float:
+	var g: Dictionary = m.S.g[i]
+	var col := {}
+	for id in g.mano:
+		col[Motore.C[id].col] = col.get(Motore.C[id].col, 0) + 1
+	match t:
+		2: return 1.0 + col.get("rosso", 0) * .8
+		5: return .8 + col.get("blu", 0) * .7
+		8: return .5 + col.get("blu", 0) * .4 if g.monete > 6 else -.3
+		14: return 1.0
+		15: return 1.5 if int(g.fasi) < m.fasi_di(g).size() else 0.0
+		17, 18, 21: return 1.2
+		24: return .6 + col.get("viola", 0) * 1.2
+		11, 9: return .5
+		7: return .6
+		20: return .8 if g.carte.any(func(x): return Motore.C[x].col == "marrone") else .2
+		1, 6, 13, 16, 10, 12: return -.2
+		19, 22: return .4 if m.scudi(i) >= maxi(m.scudi(m.sx(i)), m.scudi(m.dx(i))) else -.4
+	return .2
+## Babele: quanto vale partecipare al Grande progetto
+static func _valore_partecipare(m: Motore, i: int) -> float:
+	var S := m.S
+	var g: Dictionary = S.g[i]
+	var PR: Dictionary = Motore.PROGETTI[S.progetto]
+	var pr: Array = PR.prem
+	var premio := 2.0
+	match pr[0]:
+		"monete": premio = float(pr[1]) * _val_moneta(mini(S.era + 1, 3), g.monete)
+		"vittoria": premio = float(pr[1])
+		"scudi": premio = 1.5 * pr[1] * (3 - S.era + .5)
+		"edificio", "fase": premio = 3.5
+		"jolly": premio = 1.5
+		"pv_fasi": premio = float(m.fasi_di(g).size())
+		"pv_gilde": premio = float(m.conta(i, "viola", ["io", "sx", "dx"])) + 1.0
+		"pv_sci":
+			var ss := m.simboli(i)
+			premio = float(mini(ss.co, mini(ss.in, ss.ta)) * 3) + 1.0
+	# più pedine mancano e meno turni restano, meno è probabile che riesca
+	var restano: int = int(S.get("turni", 6)) + 1 - int(S.turno)
+	var prob := clampf(1.0 - (float(S.pedine) - 1.0) / maxf(1.0, restano * .8), .2, .95)
+	# non partecipare espone alla penalità se fallisce
+	var evitata := 2.5 * (1.0 - prob) + .8
+	return premio * prob + evitata - float(PR.m) * _val_moneta(S.era, g.monete) * .2
 ## Valore di un leader per la partita che resta: punti di adesso più quanto crescerà
 static func valore_capo(m: Motore, i: int, id: String) -> float:
 	return _valore_costruzione(m, i, id, 0, 0, 0) + _extra_capo(m, i, id) - Motore.C[id].m * .35
@@ -402,13 +468,24 @@ static func perche(m: Motore, i: int, z: Array) -> String:
 		return "Dagli scarti conviene prendere %s." % Motore.C[m.S.scarti[z[0]]].nome
 	if g.pend.k == "draft":
 		return "Conviene tenere %s." % Motore.C[g.capi_mano[z[0]]].nome
+	if g.pend.k == "babele":
+		return "Conviene tenere la tessera %d: %s" % [g.tess_mano[z[0]], Motore.TESSERE[g.tess_mano[z[0]]]]
+	if g.pend.k == "mummia":
+		var B: Array = g.carte.filter(func(c): return Motore.C[c].col == "bianco")
+		return "Conviene mummificare %s." % Motore.C[B[z[0]]].nome
+	if g.pend.k == "debito":
+		return "Conviene pagare con le monete: un debito costa un punto intero." if z[0] > 0 else "Conviene prendere i debiti."
 	if g.pend.k == "recluta":
 		return "Conviene non reclutare nessuno." if z[0] < 0 else "Conviene reclutare %s." % Motore.C[g.capi[z[0]]].nome
 	var id: String = m.mano_di(g)[z[1]]
 	var c: Dictionary = Motore.C[id]
 	if c.col == "bianco" and z[0] == 0:
 		return "Conviene reclutare %s: %s" % [c.nome, Motore.testo_carta(id)]
+	if z[0] == 0 and z.size() > 6 and int(z[6]) == 1:
+		return "Conviene costruire %s e partecipare al Grande progetto." % c.nome
 	match z[0]:
+		4:
+			return "Conviene scartare %s per costruire la tessera %d della torre." % [c.nome, g.tessere[z[2]]]
 		1:
 			return "Conviene costruire la fase della meraviglia, usando %s che ti serve poco." % c.nome
 		2:

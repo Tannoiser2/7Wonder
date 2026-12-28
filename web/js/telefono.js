@@ -193,6 +193,7 @@ function paginaGioco() {
     else if (d.k === 'recluta') t = 'Roma: puoi reclutare subito un leader';
     else if (d.k === 'mummia') t = 'Abu Simbel: scegli il leader da mummificare';
     else if (d.k === 'debito') t = 'Devi pagare: monete o debiti?';
+    else if (d.k === 'babele') t = 'Scegli la tessera della torre da tenere';
   }
   else {
     const aspetta = stato.g.filter((g) => g.attesa).map((g) => g.nome);
@@ -219,11 +220,47 @@ function testoPaga(p, m, i) {
   return s.length ? ' (' + s.join(', ') + ')' : '';
 }
 
+// Babele: la torre e il Grande progetto, in una striscia sopra la mano
+function strisciaBabele(c, mia) {
+  const esp = stato.esp || [];
+  if (!esp.includes('torre') && !esp.includes('progetti')) return;
+  const pezzi = [];
+  if (esp.includes('torre')) {
+    pezzi.push(el('span', { classe: 'titoletto', testo: 'Torre:' }));
+    for (const t of stato.attive || []) pezzi.push(el('img', { classe: 'tess', src: `img/babele/t${t}.webp`, alt: TESTI.tessere?.[t] || '', tocca: () => avviso(`Tessera ${t}: ${TESTI.tessere?.[t] || ''}`) }));
+  }
+  if (esp.includes('progetti') && stato.progetto) {
+    const P = TESTI.progetti?.[stato.progetto] || [];
+    pezzi.push(el('img', { classe: 'prog', src: `img/babele/${stato.progetto}.webp`, alt: P[0] || '', tocca: () => avviso(`${P[0]}: per partecipare paghi in più ${P[2]} costruendo una carta ${P[1]}. Se riesce: ${P[3]} Se fallisce, chi non partecipa: ${P[4]}`) }));
+    pezzi.push(el('span', { classe: 'piccola', testo: `${stato.pedine} ${stato.pedine === 1 ? 'pedina' : 'pedine'}` }));
+  }
+  if ((mia.tessere || []).length) pezzi.push(el('span', { classe: 'piccola', testo: `Le tue tessere: ${mia.tessere.join(', ')}` }));
+  c.appendChild(el('div', { classe: 'babele' }, pezzi));
+}
+function avviso(t) {
+  const n = el('div', { classe: 'avviso', testo: t, tocca: () => n.remove() });
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 7000);
+}
+let tessK = -1;
 function corpoMano(c, mia, io, d) {
   const M = mia.mano || [];
   const O = mia.opz || [];
   const W = Math.min(620, window.innerWidth) - 16;
   const H = window.innerHeight;
+  strisciaBabele(c, mia);
+  if (d && d.k === 'babele') {
+    const T = mia.tess_mano || [];
+    c.appendChild(el('div', { classe: 'mano', style: `grid-template-columns:repeat(${T.length},1fr)` }, T.map((t, k) => el('img', { classe: 'tessgrande' + (sel === k ? ' sel' : ''), src: `img/babele/t${t}.webp`, tocca: () => { sel = k; disegna(); } }))));
+    if (sel >= 0 && sel < T.length) c.appendChild(el('div', { classe: 'nota', testo: TESTI.tessere?.[T[sel]] || '' }));
+    return el('div', { classe: 'azioni' }, [el('button', { classe: 'ok', disabled: sel < 0, testo: 'Tieni questa tessera', tocca: () => invia(d, [sel]) })]);
+  }
+  if (d && tessK >= 0 && (d.k === 'carta' || d.k === 'settima')) {
+    const T = mia.tessere || [];
+    c.appendChild(el('div', { classe: 'nota', testo: 'Quale tessera costruisci? La carta va negli scarti.' }));
+    c.appendChild(el('div', { classe: 'mano', style: `grid-template-columns:repeat(${T.length},1fr)` }, T.map((t, k) => el('div', {}, [el('img', { classe: 'tessgrande', src: `img/babele/t${t}.webp`, tocca: () => { const kk = tessK; tessK = -1; invia(d, [4, kk, k]); } }), el('div', { classe: 'piccola', testo: TESTI.tessere?.[t] || '' })]))));
+    return el('div', { classe: 'azioni' }, [el('button', { testo: 'Annulla', tocca: () => { tessK = -1; disegna(); } })]);
+  }
   if (d && d.k === 'debito') {
     const due = mia.deve || 0;
     const pu = Math.min(due, stato.g[mia.i].monete);
@@ -298,6 +335,10 @@ function corpoMano(c, mia, io, d) {
     }
     if (o.o) B.push(el('button', { classe: 'ok', testo: (TESTI.carte?.[M[sel]]?.[3] === 'nero') ? 'Costruisci gratis (Caligola)' : 'Costruisci gratis (Olimpia)', tocca: () => invia(d, [3, sel, 0, 0, 0]) }));
   }
+  if (o.cp && o.cp.length) {
+    const p = o.cp[0];
+    B.push(el('button', { classe: 'ok', testo: `Costruisci e partecipa al progetto` + testoPaga(p, o.cm || 0, mia.i), tocca: () => invia(d, [0, sel, p[0], p[1], p[2], 0, 1]) }));
+  }
   const riga = [];
   const FF = o.ff && o.ff.length ? o.ff : (o.f && o.f.length ? [[stato.g[mia.i].fasi, o.f, []]] : []);
   FF.forEach((ff, q) => {
@@ -309,6 +350,7 @@ function corpoMano(c, mia, io, d) {
     if (FF.length > 1) B.push(b); else riga.push(b);
   });
   riga.push(el('button', { testo: 'Vendi: +3', tocca: () => invia(d, [2, sel, 0, 0, 0]) }));
+  if ((mia.tessere || []).length && d.k !== 'capo') riga.push(el('button', { testo: 'Tessera', tocca: () => { tessK = sel; disegna(); } }));
   B.push(el('div', { classe: 'riga' }, riga));
   return el('div', { classe: 'azioni' }, B);
 }
@@ -358,6 +400,7 @@ function paginaFine(mia) {
   const righe = [['', ''], ['Militari', 'mil'], ['Tesoro', 'oro'], ['Meraviglia', 'mer'], ['Civili', 'blu'], ['Commercio', 'giallo'], ['Scienza', 'verde'], ['Gilde', 'viola']];
   if ((stato.esp || []).includes('cities')) righe.push(['Città', 'nero']);
   if ((stato.esp || []).includes('leaders')) righe.push(['Leader', 'bianco']);
+  if ((stato.esp || []).includes('torre') || (stato.esp || []).includes('progetti')) righe.push(['Babele', 'babel']);
   righe.push(['Totale', 'tot']);
   const t = el('table', {});
   t.appendChild(el('tr', {}, [el('th', { testo: '' }), ...cl.map((i) => el('th', { testo: stato.g[i].nome.slice(0, 8) }))]));

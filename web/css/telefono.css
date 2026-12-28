@@ -61,3 +61,10 @@ th { font: 14px 'Titoli'; background: var(--bronzo); color: var(--papiro); }
 tr.io td { background: rgba(224, 168, 61, .35); font-weight: 800; }
 .guerra { display: flex; align-items: center; gap: 6px; justify-content: center; color: var(--papiro); font: 16px 'Titoli'; }
 .guerra img { height: 28px; }
+
+.babele{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px;color:var(--papiro, #f1e4c4)}
+.babele .tess{width:38px;height:38px;object-fit:cover;border-radius:4px}
+.babele .prog{height:38px;border-radius:4px}
+.tessgrande{width:100%;border-radius:8px;border:3px solid transparent}
+.tessgrande.sel{border-color:#f0c96a}
+.avviso{position:fixed;left:10px;right:10px;bottom:90px;background:#f3e6c6;color:#2a2118;border:2px solid #b48a3c;border-radius:10px;padding:12px 14px;font-size:16px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.5)}
