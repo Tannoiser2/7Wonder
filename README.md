@@ -3,7 +3,7 @@
 Conversione in Godot 4 di **7 Wonders** (Antoine Bauza, Repos Production) con l'espansione **Leaders**.
 Tutte le carte e le plance sono tradotte in italiano sulla grafica originale.
 
-Si gioca su https://tannoiser2.github.io/7wonder/
+Si gioca su https://tannoiser2.github.io/7Wonder/
 
 ## Che cosa c'è
 
