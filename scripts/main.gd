@@ -22,7 +22,7 @@ var io := -1
 var v := {}
 var mia := {}
 var inviata := -1
-var scelte := {"ia": 3, "liv": 2, "nome": "Stefano", "audio": true, "aiuti": true, "svelta": false, "volto": 1, "lati": "A"}
+var scelte := {"ia": 3, "liv": 2, "nome": "Stefano", "audio": true, "aiuti": true, "svelta": false, "volto": 1, "lati": "A", "esp": []}
 var posti := []
 var url_stanza := ""
 var errore := ""
@@ -224,6 +224,7 @@ func _prepara(q: String) -> void:
 		R.append(["Quanti avversari?", "ia"])
 	R.append(["Quanto sono bravi i giocatori artificiali?", "liv"])
 	R.append(["Lato delle meraviglie", "lati"])
+	R.append(["Espansioni", "esp"])
 	if q != "tv":
 		R.append(["Come ti chiami?", "nome"])
 		R.append(["Scegli il tuo ritratto", "volto"])
@@ -257,6 +258,16 @@ func _prepara(q: String) -> void:
 					UI.metti(p, UI.bottone_carta(D[k][0], func():
 						scelte.lati = D[k][1]
 						_prepara(modo), 200, 28, scelte.lati == D[k][1]), Rect2(40 + k * 214, by, 200, bh))
+			"esp":
+				var D := [["Leaders", "leaders"]]
+				for k in D.size():
+					var att: bool = scelte.esp.has(D[k][1])
+					UI.metti(p, UI.bottone_carta(D[k][0] + (": sì" if att else ": no"), func():
+						if scelte.esp.has(D[k][1]):
+							scelte.esp.erase(D[k][1])
+						else:
+							scelte.esp.append(D[k][1])
+						_prepara(modo), 260, 28, att), Rect2(40 + k * 274, by, 260, bh))
 			"nome":
 				var e := _campo("Il tuo nome", scelte.nome, 14, 32)
 				e.text_changed.connect(func(t): scelte.nome = t)
@@ -411,7 +422,7 @@ func _avvia_partita() -> void:
 			gg.append({"uid": p.uid, "nome": p.nome, "ia": p.get("ia", false), "liv": scelte.liv, "col": gg.size(), "volto": p.get("volto", gg.size())})
 	guida = null
 	m = Motore.new()
-	m.nuova(gg, {"lati": scelte.lati})
+	m.nuova(gg, {"lati": scelte.lati, "esp": scelte.esp.duplicate()})
 	_nuovo_codice()
 	_entra_gioco()
 func _avvia_tutorial() -> void:
@@ -494,7 +505,7 @@ func _azione(tipo: int, k: int) -> void:
 	if not _mio_turno():
 		return
 	var d: Dictionary = mia.pend
-	if tipo == 9:
+	if tipo in [5, 6, 9]:
 		_invia([k])
 		return
 	if guida != null and not guida.permesso(tipo, k, mia):
@@ -503,12 +514,12 @@ func _azione(tipo: int, k: int) -> void:
 		_mostra()
 		return
 	var o: Dictionary = mia.opz[k]
-	var p := [0, 0]
+	var p := [0, 0, 0]
 	if tipo == 0 and o.c.size() > 0:
 		p = o.c[clampi(int(tav.pag.get(k, 0)) % maxi(o.c.size(), 1), 0, o.c.size() - 1)]
 	elif tipo == 1 and o.f.size() > 0:
 		p = o.f[0]
-	_invia([tipo, k, p[0], p[1]])
+	_invia([tipo, k, p[0], p[1], p[2] if p.size() > 2 else 0])
 func _invia(sc: Array) -> void:
 	var d: Variant = mia.get("pend")
 	if d == null:
@@ -527,7 +538,7 @@ func _invia(sc: Array) -> void:
 func _consiglia() -> void:
 	if io < 0 or mia.get("pend") == null:
 		return
-	var q := Vista.motore(v, io, mia.get("mano", []), mia.pend)
+	var q := Vista.motore(v, io, mia.get("mano", []), mia.pend, mia.get("capi", []))
 	var r := IA.scegli(q, io) if q.S.g[io].pend != null else []
 	if r.is_empty():
 		return
@@ -537,8 +548,11 @@ func _comando(q: String) -> void:
 	match q:
 		"consiglio":
 			_consiglia()
-			if tav.cons_mossa.size() > 1 and mia.get("pend", {}).get("k", "") != "scarti":
+			var pk: String = mia.get("pend", {}).get("k", "")
+			if tav.cons_mossa.size() > 1 and pk != "scarti":
 				tav.sel = tav.cons_mossa[1]
+			elif pk == "draft" or pk == "recluta":
+				tav.sel = tav.cons_mossa[0]
 			suona("tocca")
 			_mostra()
 		"guida":
@@ -946,7 +960,8 @@ func _finestra_citta(j: int) -> void:
 		UI.metti(p, r, Rect2(36, y, mw, 60))
 		y += 58
 	var pu := m.punti(j) if m != null else {}
-	var t2 := "{moneta} %d monete    {scudo} %d scudi    {militare} %d punti militari" % [int(g.monete), int(g.scudi), g.mil.reduce(func(a, b): return a + b, 0)]
+	var pm: int = g.mil.reduce(func(a, b): return a + b, 0)
+	var t2 := "{moneta} %d %s    {scudo} %d %s    {militare} %d %s militari" % [int(g.monete), "moneta" if int(g.monete) == 1 else "monete", int(g.scudi), "scudo" if int(g.scudi) == 1 else "scudi", pm, "punto" if absi(pm) == 1 else "punti"]
 	UI.metti(p, UI.ricco(t2, mw, 26), Rect2(36, y + 10, mw, 50))
 	UI.metti(p, UI.ricco("{punti} [b]%d punti[/b] se la partita finisse adesso" % int(g.ora), mw, 28), Rect2(36, y + 64, mw, 50))
 	# le carte, divise per colore
@@ -1240,10 +1255,12 @@ class Foglio extends Control:
 	var t0 := 0
 	var suona: Callable
 	var _riga := -1
+	var _t := 0.0
 	const RIGHE := ["mil", "oro", "mer", "blu", "giallo", "verde", "viola"]
 	func _init() -> void:
 		mouse_filter = MOUSE_FILTER_IGNORE
-	func _process(_d: float) -> void:
+	func _process(d: float) -> void:
+		_t += d
 		queue_redraw()
 	func _draw() -> void:
 		var t := UI.img("foglio.webp")
@@ -1257,7 +1274,7 @@ class Foglio extends Control:
 		var hs := [100, 100, 100, 100, 100, 100, 100, 100, 100, 66, 100]
 		var P: Array = v.punti
 		var n: int = v.g.size()
-		var e := (Time.get_ticks_msec() - t0) / 1000.0
+		var e := _t
 		var riga := int(e / .55)
 		if riga != _riga and riga <= 8:
 			_riga = riga
@@ -1278,6 +1295,8 @@ class Foglio extends Control:
 				if riga > k:
 					var val := str(int(mostra[k]))
 					UI.numero(self, Vector2(cx, (ys[k + 1] + hs[k + 1] / 2) * sy), val, int(52 * sy), UI.INCHIOSTRO, Color(1, 1, 1, .7))
+			if riga > 7 and int(P[i].get("bianco", 0)) != 0:
+				UI.numero(self, Vector2(cx, (ys[9] + hs[9] / 2) * sy), str(int(P[i].bianco)), int(46 * sy), UI.INCHIOSTRO, Color(1, 1, 1, .7))
 			if riga > 8:
 				var tot := str(int(P[i].tot))
 				var vince: bool = int(v.classifica[0]) == i

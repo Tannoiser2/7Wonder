@@ -1724,6 +1724,731 @@
 "da": [],
 "gioc": [],
 "esp": "base"
+},
+"l_vitruvio": {
+"nome": "Vitruvio",
+"en": "Vitruvius",
+"era": 0,
+"col": "bianco",
+"m": 1,
+"r": "",
+"eff": [
+[
+"su_catena",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_creso": {
+"nome": "Creso",
+"en": "Croesus",
+"era": 0,
+"col": "bianco",
+"m": 1,
+"r": "",
+"eff": [
+[
+"monete",
+6
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_leonida": {
+"nome": "Leonida",
+"en": "Leonidas",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"sconto",
+"rosso"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_imhotep": {
+"nome": "Imhotep",
+"en": "Imhotep",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"sconto",
+"fasi"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_platone": {
+"nome": "Platone",
+"en": "Plato",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"pv_set",
+"sette",
+7
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_ipazia": {
+"nome": "Ipazia",
+"en": "Hypatia",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"pv_per",
+"verde",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_mecenate": {
+"nome": "Mecenate",
+"en": "Maecenas",
+"era": 0,
+"col": "bianco",
+"m": 1,
+"r": "",
+"eff": [
+[
+"capi_gratis"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_hiram": {
+"nome": "Hiram",
+"en": "Hiram",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv_per",
+"viola",
+[
+"io"
+],
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_aristotele": {
+"nome": "Aristotele",
+"en": "Aristotle",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv_set",
+"sci",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_bilkis": {
+"nome": "Bilkis",
+"en": "Bilkis",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"banca"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_giustiniano": {
+"nome": "Giustiniano",
+"en": "Justinian",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv_set",
+"rbv",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_tomiri": {
+"nome": "Tomiri",
+"en": "Tomyris",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"tomiri"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_annibale": {
+"nome": "Annibale",
+"en": "Hannibal",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"scudi",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_mida": {
+"nome": "Mida",
+"en": "Midas",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv_monete",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_ramses": {
+"nome": "Ramses",
+"en": "Ramses",
+"era": 0,
+"col": "bianco",
+"m": 5,
+"r": "",
+"eff": [
+[
+"gratis_col",
+"viola"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_cesare": {
+"nome": "Cesare",
+"en": "Caesar",
+"era": 0,
+"col": "bianco",
+"m": 5,
+"r": "",
+"eff": [
+[
+"scudi",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_cleopatra": {
+"nome": "Cleopatra",
+"en": "Cleopatra",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"pv",
+5
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_salomone": {
+"nome": "Salomone",
+"en": "Solomon",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"scarti"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_tolomeo": {
+"nome": "Tolomeo",
+"en": "Ptolemy",
+"era": 0,
+"col": "bianco",
+"m": 5,
+"r": "",
+"eff": [
+[
+"sci",
+"ta"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_pitagora": {
+"nome": "Pitagora",
+"en": "Pythagoras",
+"era": 0,
+"col": "bianco",
+"m": 5,
+"r": "",
+"eff": [
+[
+"sci",
+"in"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_hammurabi": {
+"nome": "Hammurabi",
+"en": "Hammurabi",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"sconto",
+"blu"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_fidia": {
+"nome": "Fidia",
+"en": "Phidias",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv_per",
+"marrone",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_amytis": {
+"nome": "Amytis",
+"en": "Amytis",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"pv_per",
+"fasi",
+[
+"io"
+],
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_prassitele": {
+"nome": "Prassitele",
+"en": "Praxiteles",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv_per",
+"grigio",
+[
+"io"
+],
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_hatshepsut": {
+"nome": "Hatshepsut",
+"en": "Hatshepsut",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"su_commercio",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_varrone": {
+"nome": "Varrone",
+"en": "Varro",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv_per",
+"giallo",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_alessandro": {
+"nome": "Alessandro",
+"en": "Alexander",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv_per",
+"vittorie",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_pericle": {
+"nome": "Pericle",
+"en": "Pericles",
+"era": 0,
+"col": "bianco",
+"m": 6,
+"r": "",
+"eff": [
+[
+"pv_per",
+"rosso",
+[
+"io"
+],
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_archimede": {
+"nome": "Archimede",
+"en": "Archimedes",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"sconto",
+"verde"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_nabucodonosor": {
+"nome": "Nabucodonosor",
+"en": "Nebuchadnezzar",
+"era": 0,
+"col": "bianco",
+"m": 4,
+"r": "",
+"eff": [
+[
+"pv_per",
+"blu",
+[
+"io"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_nefertiti": {
+"nome": "Nefertiti",
+"en": "Nefertiti",
+"era": 0,
+"col": "bianco",
+"m": 3,
+"r": "",
+"eff": [
+[
+"pv",
+4
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_zenobia": {
+"nome": "Zenobia",
+"en": "Zenobia",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"pv",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_euclide": {
+"nome": "Euclide",
+"en": "Euclid",
+"era": 0,
+"col": "bianco",
+"m": 5,
+"r": "",
+"eff": [
+[
+"sci",
+"co"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_senofonte": {
+"nome": "Senofonte",
+"en": "Xenophon",
+"era": 0,
+"col": "bianco",
+"m": 2,
+"r": "",
+"eff": [
+[
+"su_colore",
+"giallo",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_saffo": {
+"nome": "Saffo",
+"en": "Sappho",
+"era": 0,
+"col": "bianco",
+"m": 1,
+"r": "",
+"eff": [
+[
+"pv",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"l_nerone": {
+"nome": "Nerone",
+"en": "Nero",
+"era": 0,
+"col": "bianco",
+"m": 1,
+"r": "",
+"eff": [
+[
+"su_vittoria",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"g_architetti": {
+"nome": "Gilda degli architetti",
+"en": "Architects Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "OOOCPL",
+"eff": [
+[
+"pv_per",
+"viola",
+[
+"sx",
+"dx"
+],
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"g_cortigiane": {
+"nome": "Gilda delle cortigiane",
+"en": "Courtesans Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "WCGL",
+"eff": [
+[
+"copia_capo"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"g_giocatori": {
+"nome": "Gilda dei giocatori",
+"en": "Gamers Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "SCWO",
+"eff": [
+[
+"pv_monete",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
+},
+"g_diplomatici": {
+"nome": "Gilda dei diplomatici",
+"en": "Diplomats Guild",
+"era": 3,
+"col": "viola",
+"m": 0,
+"r": "SWGP",
+"eff": [
+[
+"pv_per",
+"bianco",
+[
+"sx",
+"dx"
+],
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "leaders"
 }
 },
 "meraviglie": {
@@ -1732,6 +2457,10 @@
 "en": "Rhodos",
 "ris": "O",
 "esp": "base",
+"base": [
+[],
+[]
+],
 "lati": [
 [
 {
@@ -1805,6 +2534,10 @@
 "en": "Alexandria",
 "ris": "G",
 "esp": "base",
+"base": [
+[],
+[]
+],
 "lati": [
 [
 {
@@ -1874,6 +2607,10 @@
 "en": "Ephesos",
 "ris": "P",
 "esp": "base",
+"base": [
+[],
+[]
+],
 "lati": [
 [
 {
@@ -1952,6 +2689,10 @@
 "en": "Babylon",
 "ris": "C",
 "esp": "base",
+"base": [
+[],
+[]
+],
 "lati": [
 [
 {
@@ -2017,6 +2758,10 @@
 "en": "Olympia",
 "ris": "W",
 "esp": "base",
+"base": [
+[],
+[]
+],
 "lati": [
 [
 {
@@ -2082,6 +2827,10 @@
 "en": "Halikarnassos",
 "ris": "L",
 "esp": "base",
+"base": [
+[],
+[]
+],
 "lati": [
 [
 {
@@ -2152,6 +2901,10 @@
 "en": "Gizah",
 "ris": "S",
 "esp": "base",
+"base": [
+[],
+[]
+],
 "lati": [
 [
 {
@@ -2216,6 +2969,90 @@
 [
 "pv",
 7
+]
+]
+}
+]
+]
+},
+"roma": {
+"nome": "Roma",
+"en": "Roma",
+"ris": "",
+"esp": "leaders",
+"base": [
+[
+[
+"capi_gratis"
+]
+],
+[
+[
+"sconto_capi",
+2
+],
+[
+"sconto_capi_vicini",
+1
+]
+]
+],
+"lati": [
+[
+{
+"r": "CWO",
+"eff": [
+[
+"pv",
+4
+]
+]
+},
+{
+"r": "SSCL",
+"eff": [
+[
+"pv",
+6
+]
+]
+}
+],
+[
+{
+"r": "CW",
+"eff": [
+[
+"monete",
+5
+],
+[
+"pesca_capi",
+4
+]
+]
+},
+{
+"r": "LSC",
+"eff": [
+[
+"pv",
+3
+],
+[
+"recluta"
+]
+]
+},
+{
+"r": "PSS",
+"eff": [
+[
+"pv",
+3
+],
+[
+"recluta"
 ]
 ]
 }

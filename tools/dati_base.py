@@ -104,8 +104,8 @@ carta('g_costruttori', 'Gilda dei costruttori', 'Builders Guild', 3, 'viola', 'S
 
 # --- Meraviglie: lato A e B; ogni fase ha costo ed effetti
 MERAVIGLIE = {}
-def meraviglia(id, nome, en, risorsa, img, A, B, esp='base'):
-    MERAVIGLIE[id] = dict(id=id, nome=nome, en=en, risorsa=risorsa, img=list(img), lati=[A, B], esp=esp)
+def meraviglia(id, nome, en, risorsa, img, A, B, esp='base', base=None):
+    MERAVIGLIE[id] = dict(id=id, nome=nome, en=en, risorsa=risorsa, img=list(img), lati=[A, B], esp=esp, base=base or [[], []])
 
 meraviglia('rodi', 'Rodi', 'Rhodos', 'O', ('KscYA12', 'wO1CG5F'),
     [['WW', [['pv', 3]]], ['CCC', [['scudi', 2]]], ['OOOO', [['pv', 7]]]],

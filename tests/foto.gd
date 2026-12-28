@@ -102,6 +102,23 @@ func _giro(a: Array) -> void:
 			await scatta("tut3")
 			main._mano(0)
 			await scatta("tut3b")
+		"leaders":
+			main.modo = "ia"
+			main.scelte.esp = ["leaders"]
+			main._avvia_partita()
+			await scatta("draft")
+			main._mano(1)
+			await scatta("draft_sel")
+			for k in 4:
+				for i in main.m.S.n:
+					if main.m.S.g[i].pend != null:
+						main.m.rispondi(i, IA.scegli(main.m, i))
+			main._cambiato()
+			await scatta("capi")
+			main._mano(0)
+			await scatta("capi_sel")
+			avanza(3, 3)
+			await scatta("capi_era3")
 		"finestre":
 			main.modo = "ia"
 			main._avvia_partita()

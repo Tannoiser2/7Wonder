@@ -142,11 +142,20 @@ def dipingi(out, prof, x0, y0, y1, cappello=0):
                     arr[yy, xx, 3] = 0
     out.alpha_composite(Image.fromarray(arr, 'RGBA'), (x0, y0))
 
-def nome_principale(img, nome, colore=(46, 46, 46, 255)):
-    """Il cartiglio del nome in basso a sinistra. Se il nome italiano è più lungo, il cartiglio si allunga verso l'alto."""
+def nome_principale(img, nome, colore=(46, 46, 46, 255), fisso=None):
+    """Il cartiglio del nome in basso a sinistra. Se il nome italiano è più lungo, il cartiglio si allunga verso l'alto.
+    fisso: (x0, y0, x1, y1) in frazioni della carta, per le carte dove il cartiglio non si distingue dal bordo (i leader)."""
     a = np.asarray(img.convert('RGB'))
     H, W = a.shape[:2]
-    r = cerca_cartiglio(a, range(int(W * .07), int(W * .19), 4), [int(H * .88), int(H * .80), int(H * .93)], int(W * .045), int(W * .11), int(H * .12))
+    r = None
+    if fisso is None:
+        r = cerca_cartiglio(a, range(int(W * .07), int(W * .19), 4), [int(H * .88), int(H * .80), int(H * .93)], int(W * .045), int(W * .11), int(H * .12))
+    else:
+        x0, y0, x1, y1 = int(fisso[0] * W), int(fisso[1] * H), int(fisso[2] * W), int(fisso[3] * H)
+        L = a.astype(float).mean(2)
+        m = np.zeros(L.shape, np.uint8)
+        m[y0:y1, x0:x1] = (L[y0:y1, x0:x1] > 150).astype(np.uint8) * 255
+        r = (x0, y0, x1, y1, m)
     if r is None:
         return img, False
     x0, yt, x1, yb, m = r

@@ -13,7 +13,7 @@ signal comando(q: String)
 
 const R := 520.0 / 801.0          # larghezza / altezza delle carte
 const RM := 1400.0 / 616.0        # larghezza / altezza delle plance
-const ORDINE := ["marrone", "grigio", "giallo", "rosso", "blu", "verde", "viola"]
+const ORDINE := ["marrone", "grigio", "giallo", "rosso", "blu", "verde", "viola", "bianco"]
 
 var v := {}
 var io := -1
@@ -252,14 +252,20 @@ func _citta(r: Rect2, j: int, compatta: bool) -> void:
 	_intestazione(Rect2(r.position + Vector2(4, 4), Vector2(r.size.x - 8, hh)), j)
 	var y0 := r.position.y + hh + 8
 	var avail := Rect2(r.position.x + 6, y0, r.size.x - 12, r.end.y - y0 - 6)
-	if compatta:
+	if compatta and avail.size.x / avail.size.y > 1.75:
+		var bh := minf(avail.size.y * .62, avail.size.x * .44 / RM)
+		var bw := bh * RM
+		var br := Rect2(avail.position.x, avail.position.y + 2, bw, bh)
+		_plancia(br, g, j)
+		_pile(Rect2(br.end.x + 12, avail.position.y, avail.end.x - br.end.x - 12, avail.size.y), g, j)
+	elif compatta:
 		var bh := minf(avail.size.x / RM, avail.size.y * .42)
 		var bw := bh * RM
 		var br := Rect2(avail.position.x + (avail.size.x - bw) / 2, avail.position.y, bw, bh)
 		_plancia(br, g, j)
 		_pile(Rect2(avail.position.x, br.end.y + bh * .10 + 4, avail.size.x, avail.end.y - br.end.y - bh * .10 - 4), g, j)
 	else:
-		var bh := minf(avail.size.y - 58, avail.size.x * .44 / RM)
+		var bh := minf(avail.size.y - 70, avail.size.x * .44 / RM)
 		var bw := bh * RM
 		var br := Rect2(avail.position.x, avail.position.y + 4, bw, bh)
 		_plancia(br, g, j)
@@ -294,6 +300,7 @@ func _intestazione(r: Rect2, j: int) -> void:
 	pezzi.append(["scudo", int(g.scudi)])
 	pezzi.append(["moneta", int(g.monete)])
 	var ic := d * .86
+	var x_moneta := dx
 	for p in pezzi:
 		var tw := UI.larghezza(str(p[1]), px, UI.font_titoli)
 		dx -= tw + 4
@@ -304,7 +311,9 @@ func _intestazione(r: Rect2, j: int) -> void:
 			"punti": draw_texture_rect(UI.icona("punti"), q, false)
 			"mil": draw_texture_rect(UI.icona("militare"), q.grow(-ic * .04), false)
 			"scudo": draw_texture_rect(UI.icona("scudo"), q, false)
-			"moneta": draw_texture_rect(UI.icona("moneta"), q.grow(-ic * .05), false)
+			"moneta":
+				draw_texture_rect(UI.icona("moneta"), q.grow(-ic * .05), false)
+				x_moneta = dx
 		dx -= 12
 	# variazione di monete appena avvenuta
 	if _monete.has(j):
@@ -313,7 +322,10 @@ func _intestazione(r: Rect2, j: int) -> void:
 		if e < 2200:
 			var a := 1.0 - e / 2200.0
 			var t := ("+%d" if z[0] > 0 else "%d") % z[0]
-			UI.scrivi(self, Vector2(dx + 40, r.position.y - 4 - (1.0 - a) * 24), t, px + 4, Color(UI.ORO_CHIARO if z[0] > 0 else Color(1, .55, .45), a), UI.font_titoli, Color(UI.NOTTE, a))
+			var tw := UI.larghezza(t, px, UI.font_titoli)
+			var qx := x_moneta + ic / 2 - tw / 2
+			draw_style_box(UI.riquadro(Color(UI.NOTTE, .9 * a), Color(UI.ORO, a), 2, 8, 0), Rect2(qx - 6, r.position.y + 3, tw + 12, d - 6))
+			UI.scrivi(self, Vector2(qx, r.get_center().y + px * .36), t, px, Color(UI.ORO_CHIARO if z[0] > 0 else Color(1, .62, .5), a), UI.font_titoli)
 	var nome: String = g.nome
 	var spazio := dx - x - 8
 	var pn := px
@@ -431,11 +443,11 @@ func _risorse(r: Rect2, g: Dictionary) -> void:
 	if r.size.y < 24:
 		return
 	var P: Array = g.get("prod", [])
-	var ic := minf(r.size.y * .55, 40.0)
+	var ic := clampf(r.size.y * .70, 22.0, 36.0)
 	var x := r.position.x
-	var y := r.position.y
-	UI.scrivi(self, Vector2(x, y + ic * .7), "Produci:", int(ic * .55), UI.PAPIRO, UI.font_medio)
-	x += UI.larghezza("Produci:", int(ic * .55)) + 10
+	var y := r.position.y + 2
+	UI.scrivi(self, Vector2(x, y + ic * .72), "Produci:", 20, UI.PAPIRO, UI.font_medio)
+	x += UI.larghezza("Produci:", 20) + 10
 	for p in P:
 		var o: String = p[0]
 		var w := ic * o.length() + 4
@@ -476,6 +488,12 @@ func _informazioni(r: Rect2) -> void:
 		t = "Alicarnasso: scegli una carta dagli scarti da costruire gratis."
 	elif pend != null and pend.k == "settima":
 		t = "Babilonia: puoi giocare anche l'ultima carta."
+	elif pend != null and pend.k == "draft" and not attesa:
+		t = "Scegli il leader da tenere: gli altri passano al vicino di destra. Alla fine ne avrai quattro."
+	elif pend != null and pend.k == "capo" and not attesa:
+		t = "Inizio dell'era: gioca uno dei tuoi leader. Puoi reclutarlo pagando le monete, usarlo per la meraviglia o venderlo per 3 monete."
+	elif pend != null and pend.k == "recluta":
+		t = "Roma: puoi reclutare subito uno dei tuoi leader, pagandolo."
 	elif attesa or pend == null:
 		var chi := []
 		for i in v.g.size():
@@ -516,6 +534,16 @@ func _informazioni(r: Rect2) -> void:
 		draw_texture_rect(UI.icona("moneta"), Rect2(sx + 80, y, ic, ic), false)
 		UI.scrivi(self, Vector2(sx + 80 + ic + 4, y + 24), str(a.monete), 24, UI.INCHIOSTRO, UI.font_titoli)
 		y += 36
+	var capi: Array = mia.get("capi", [])
+	if capi.size() > 0 and not (pend != null and pend.k in ["capo", "recluta"]):
+		var hc := minf(110.0, r.end.y - 70 - y - 30)
+		if hc > 50:
+			UI.scrivi(self, Vector2(x, y + 22), "I tuoi leader:", 21, UI.BRONZO, UI.font_medio)
+			for k in capi.size():
+				var q := Rect2(x + 150 + k * (hc * R + 8), y, hc * R, hc)
+				draw_texture_rect(UI.carta(capi[k]), q, false)
+				_zona(q, "carta", capi[k])
+			y += hc + 10
 	if consiglio != "" and y + 40 < r.end.y - 64:
 		var ch := UI.font_corsivo.get_multiline_string_size(consiglio, HORIZONTAL_ALIGNMENT_LEFT, w, 22).y
 		draw_multiline_string(UI.font_corsivo, Vector2(x, y + 24), consiglio, HORIZONTAL_ALIGNMENT_LEFT, w, 22, int((r.end.y - 70 - y) / 26), UI.BLU)
@@ -550,6 +578,7 @@ func _mano(r: Rect2) -> void:
 		ch = cw / R
 	var x0 := r.position.x + (r.size.x - (cw + gap) * n + gap) / 2
 	var O: Array = mia.get("opz", [])
+	var draft: bool = pend != null and pend.k == "draft"
 	var evid: Array = guida.get("evidenzia", [])
 	for k in n:
 		var su := k == sel
@@ -561,14 +590,14 @@ func _mano(r: Rect2) -> void:
 			var o: Dictionary = O[k]
 			if o.doppia:
 				_nastro(q, "Già costruita", UI.GRIGIO)
-			elif o.gratis == "catena":
-				_nastro(q, "Gratis: catena", UI.VERDE)
+			elif o.gratis != "" and Motore.C[M[k]].col != "bianco":
+				_nastro(q, "Gratis: catena" if o.gratis == "catena" else "Gratis: Ramses", UI.VERDE)
 			elif o.c.is_empty():
 				draw_rect(q, Color(0, 0, 0, .35))
 				_nastro(q, "Non puoi costruirla", Color(.35, .3, .25))
 			else:
 				var p: Array = o.c[0]
-				var tot: int = p[0] + p[1] + int(o.m)
+				var tot: int = p[0] + p[1] + (int(p[2]) if p.size() > 2 else 0) + int(o.m)
 				if tot > 0:
 					_nastro(q, "Costa %d %s" % [tot, "moneta" if tot == 1 else "monete"], UI.BRONZO)
 		if attesa and pend == null and v.g[io].get("ultima") != null:
@@ -585,7 +614,12 @@ func _mano(r: Rect2) -> void:
 		var t := "Hai scelto. Aspetta gli altri giocatori."
 		UI.scrivi(self, Vector2(r.position.x + (r.size.x - UI.larghezza(t, 34, UI.font_titoli)) / 2, r.get_center().y + 12), t, 34, UI.ORO_CHIARO, UI.font_titoli, UI.NOTTE)
 		return
-	if sel >= 0 and sel < n and O.size() > sel:
+	if draft and sel >= 0 and sel < n:
+		var w := clampf(cw * 1.55, 260, 420)
+		var b := Rect2(clampf(x0 + sel * (cw + gap) + cw / 2 - w / 2, 10, size.x - w - 10), r.end.y - ch - 34 - 70, w, 54)
+		_pulsante(b, "Tieni questo leader", 24, true, b.has_point(_mouse))
+		_zona(b, "azione", [5, sel])
+	elif sel >= 0 and sel < n and O.size() > sel:
 		_azioni(Rect2(x0 + sel * (cw + gap), r.end.y - ch - 34, cw, ch), sel, O[sel])
 
 func _nastro(q: Rect2, t: String, col: Color) -> void:
@@ -603,8 +637,16 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 	var B := []
 	var id: String = mia.mano[k]
 	var ip: int = pag.get(k, 0)
-	if not o.doppia:
-		if o.gratis == "catena":
+	var pk: String = mia.pend.k if mia.get("pend") != null else ""
+	if pk == "recluta":
+		if not o.c.is_empty():
+			B.append(["Recluta subito%s" % ((" (%d monete)" % int(o.m)) if int(o.m) > 0 else " gratis"), [6, k], true])
+		B.append(["Nessuno", [6, -1], false])
+	elif Motore.C[id].col == "bianco":
+		if not o.c.is_empty():
+			B.append(["Recluta%s" % ((" (%d %s)" % [int(o.m), "moneta" if int(o.m) == 1 else "monete"]) if int(o.m) > 0 else " gratis"), [0, k], true])
+	elif not o.doppia:
+		if o.gratis != "":
 			B.append(["Costruisci gratis", [0, k], true])
 		elif not o.c.is_empty():
 			ip = clampi(ip, 0, o.c.size() - 1)
@@ -612,10 +654,11 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 			B.append([_testo_paga("Costruisci", p, int(o.m)), [0, k], true])
 		if o.get("o", false):
 			B.append(["Costruisci gratis (Olimpia)", [3, k], true])
-	if not o.f.is_empty():
-		var fp: Array = o.f[0]
-		B.append([_testo_paga("Fase della meraviglia", fp, 0), [1, k], false])
-	B.append(["Vendi: +3 monete", [2, k], false])
+	if pk != "recluta":
+		if not o.f.is_empty():
+			var fp: Array = o.f[0]
+			B.append([_testo_paga("Fase della meraviglia", fp, 0), [1, k], false])
+		B.append(["Vendi: +3 monete", [2, k], false])
 	var w := clampf(q.size.x * 1.55, 260, 420)
 	var bh := 50.0
 	var x := clampf(q.get_center().x - w / 2, 10, size.x - w - 10)
@@ -639,8 +682,9 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 func _testo_paga(t: String, p: Array, m: int) -> String:
 	var n: int = v.g.size()
 	var s := []
-	if m > 0:
-		s.append("%d alla banca" % m)
+	var banca: int = m + (int(p[2]) if p.size() > 2 else 0)
+	if banca > 0:
+		s.append("%d alla banca" % banca)
 	if p[0] > 0:
 		s.append("%d a %s" % [p[0], v.g[(io + 1) % n].nome])
 	if p[1] > 0:

@@ -4,7 +4,7 @@ class_name Vista
 
 static func fai(m: Motore) -> Dictionary:
 	var S := m.S
-	var v := {"n": S.ev, "era": S.era, "turno": S.turno, "fase": S.fase, "fine": S.fine, "nsc": S.scarti.size(), "sca": S.scarti,
+	var v := {"n": S.ev, "era": S.era, "turno": S.turno, "fase": S.fase, "fine": S.fine, "nsc": S.scarti.size(), "sca": S.scarti, "esp": S.get("esp", []),
 		"log": S.log.slice(-80), "g": [], "mani": {}, "guerra": [], "dir": "sx" if S.era != 2 else "dx"}
 	for st in S.storia.slice(-3):
 		if st.has("guerra") and int(st.era) == int(S.era) - 1 or (S.fine and st.has("guerra") and int(st.era) == 3):
@@ -21,9 +21,13 @@ static func fai(m: Motore) -> Dictionary:
 			"carte": g.carte, "monete": g.monete, "mil": g.mil, "scudi": m.scudi(i), "sci": [sc.co, sc.in, sc.ta, sc.jolly],
 			"ora": p.tot, "pronto": g.pend == null and S.fase == "scelta", "attesa": g.pend != null, "nmano": g.mano.size(),
 			"ultima": g.ultima, "pagato": g.pagato, "prod": _produzione(m, g)})
+		v.g[-1].ncapi = g.capi.size()
 		if not g.ia:
-			var x := {"i": i, "pend": g.pend, "mano": g.mano if g.pend != null or S.fase == "scelta" else []}
+			var x := {"i": i, "pend": g.pend, "mano": g.mano if g.pend != null or S.fase == "scelta" else [], "capi": g.capi}
 			if g.pend != null:
+				match g.pend.k:
+					"capo", "recluta": x.mano = g.capi
+					"draft": x.mano = g.capi_mano
 				_opzioni(m, i, x)
 			v.mani[g.uid if g.uid != "" else "io"] = x
 	return v
@@ -37,10 +41,13 @@ static func _opzioni(m: Motore, i: int, x: Dictionary) -> void:
 			L.append(not m.ha_costruito(g, m.S.scarti[k]))
 		x.ok_scarti = L
 		return
+	if g.pend.k == "draft":
+		return
 	var O := []
-	for id in g.mano:
+	for id in x.mano:
 		var o := m.opzioni(i, id)
-		o.m = Motore.C[id].m if o.gratis == "" else 0
+		if g.pend.k == "recluta":
+			o.f = []
 		O.append(o)
 	x.opz = O
 
@@ -49,12 +56,21 @@ static func _produzione(m: Motore, g: Dictionary) -> Array:
 	return m.fonti(g)
 
 ## Un motore ricostruito da quello che si vede: serve ai consigli per chi gioca da ospite
-static func motore(v: Dictionary, io: int, mano: Array, pend: Variant) -> Motore:
+static func motore(v: Dictionary, io: int, mano: Array, pend: Variant, capi: Array = []) -> Motore:
 	var m := Motore.new()
-	m.S = {"n": v.g.size(), "era": v.era, "turno": v.turno, "fase": v.fase, "fine": false, "scarti": v.get("sca", []), "log": [], "storia": [], "ev": 0, "nd": 0, "g": [], "opz": {}}
+	m.S = {"n": v.g.size(), "era": v.era, "turno": v.turno, "fase": v.fase, "fine": false, "scarti": v.get("sca", []), "log": [], "storia": [], "ev": 0, "nd": 0, "g": [], "opz": {}, "esp": v.get("esp", [])}
+	var pk: String = pend.k if pend != null else ""
 	for i in v.g.size():
 		var a: Dictionary = v.g[i]
 		m.S.g.append({"nome": a.nome, "uid": a.uid, "ia": a.ia, "col": a.col, "volto": a.volto, "mer": a.mer, "lato": a.lato, "fasi": a.fasi,
 			"carte": a.carte.duplicate(), "monete": a.monete, "mil": a.mil.duplicate(), "mano": mano.duplicate() if i == io else [], "pend": pend if i == io else null,
-			"gratis_era": -1, "liv": 3, "scelta": null, "ultima": null, "pagato": [0, 0]})
+			"gratis_era": -1, "liv": 3, "scelta": null, "ultima": null, "pagato": [0, 0], "capi": [], "capi_mano": []})
+	var g: Dictionary = m.S.g[io]
+	g.capi = capi.duplicate()
+	if pk in ["capo", "recluta"]:
+		g.capi = mano.duplicate()
+		g.mano = []
+	elif pk == "draft":
+		g.capi_mano = mano.duplicate()
+		g.mano = []
 	return m

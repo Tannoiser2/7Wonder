@@ -8,6 +8,16 @@ class_name IA
 ## che servono troppo ai vicini.
 
 const NOMI_LIV := ["", "Facile", "Normale", "Esperto"]
+## Pesi della valutazione (messi a punto con partite fra IA)
+static var W := {"res": .38, "comm": 1.1, "sci0": .7, "sci1": .25, "catena": .9, "mil": .5, "milf": .25, "nega": .34, "nega2": .22,
+	"m1": .63, "m2": .55, "m3": .40, "fase": .45, "vicino": .12, "vendi": .4, "scarta_val": .10}
+## Pesi diversi per un giocatore (per le prove): giocatore -> dizionario
+static var W_g := {}
+static var _g := -1
+static func w(k: String) -> float:
+	if _g >= 0 and W_g.has(_g):
+		return W_g[_g].get(k, W[k])
+	return W[k]
 
 ## Domanda di risorse delle carte ancora da giocare, per era: quanto serve ogni risorsa
 static var _domanda := {}
@@ -44,17 +54,28 @@ static func mosse(m: Motore, i: int) -> Array:
 				L.append([k])
 		L.append([-1])
 		return L
-	for k in g.mano.size():
-		var o := m.opzioni(i, g.mano[k])
+	if g.pend.k == "draft":
+		for k in g.capi_mano.size():
+			L.append([k])
+		return L
+	if g.pend.k == "recluta":
+		for k in g.capi.size():
+			if m.costo_capo(i, g.capi[k]) <= g.monete:
+				L.append([k])
+		L.append([-1])
+		return L
+	var M: Array = m.mano_di(g)
+	for k in M.size():
+		var o := m.opzioni(i, M[k])
 		if o.c.size() > 0:
-			L.append([0, k, o.c[0][0], o.c[0][1]])
+			L.append([0, k, o.c[0][0], o.c[0][1], o.c[0][2]])
 			if o.c.size() > 1:
-				L.append([0, k, o.c[1][0], o.c[1][1]])
+				L.append([0, k, o.c[1][0], o.c[1][1], o.c[1][2]])
 		if o.f.size() > 0:
-			L.append([1, k, o.f[0][0], o.f[0][1]])
+			L.append([1, k, o.f[0][0], o.f[0][1], o.f[0][2]])
 		if o.o:
-			L.append([3, k, 0, 0])
-		L.append([2, k, 0, 0])
+			L.append([3, k, 0, 0, 0])
+		L.append([2, k, 0, 0, 0])
 	return L
 
 static func scegli(m: Motore, i: int) -> Array:
@@ -63,6 +84,7 @@ static func scegli(m: Motore, i: int) -> Array:
 	if L.is_empty():
 		return []
 	var liv: int = int(g.get("liv", 2))
+	_g = i
 	var best: Array = L[0]
 	var bv := -1e9
 	for z in L:
@@ -72,6 +94,7 @@ static func scegli(m: Motore, i: int) -> Array:
 		if v > bv:
 			bv = v
 			best = z
+	_g = -1
 	return best
 
 ## Valore di una mossa per il giocatore i
@@ -82,33 +105,45 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 		if z[0] < 0:
 			return 0.0
 		return _valore_costruzione(m, i, S.scarti[z[0]], 0, 0, 0)
-	var id: String = g.mano[z[1]]
+	if g.pend.k == "draft":
+		return valore_capo(m, i, g.capi_mano[z[0]])
+	if g.pend.k == "recluta":
+		if z[0] < 0:
+			return .5
+		var c: String = g.capi[z[0]]
+		return _valore_costruzione(m, i, c, m.costo_capo(i, c), 0, 0) + _extra_capo(m, i, c)
+	var M: Array = m.mano_di(g)
+	var id: String = M[z[1]]
 	var v := 0.0
 	match z[0]:
 		0:
-			var spesa: int = z[2] + z[3] + (0 if m.catena(g, id) else Motore.C[id].m)
+			var o := m.opzioni(i, id)
+			var pb: int = z[4] if z.size() > 4 else 0
+			var spesa: int = z[2] + z[3] + pb + int(o.m)
 			v = _valore_costruzione(m, i, id, spesa, z[2], z[3])
+			if Motore.C[id].col == "bianco":
+				v += _extra_capo(m, i, id)
 		1:
-			v = _valore_fase(m, i, z[2], z[3])
+			v = _valore_fase(m, i, z[2], z[3] + (z[4] if z.size() > 4 else 0))
 			# meglio usare per la meraviglia una carta che non serve a nessuno
-			v -= _valore_carta_grezzo(m, i, id) * .10
+			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val")
 		2:
-			v = 3.0 * _val_moneta(S.era, g.monete) - .4
-			v -= _valore_carta_grezzo(m, i, id) * .10
+			v = 3.0 * _val_moneta(S.era, g.monete) - w("vendi")
+			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val")
 		3:
 			v = _valore_costruzione(m, i, id, 0, 0, 0) + .3
 			# la costruzione gratuita conviene sulle carte care
 			v += (Motore.C[id].r.length() + Motore.C[id].m) * .35 - 1.0
 	# togliere la carta a chi riceve la mano (Era I e III si passa a sinistra)
-	if liv >= 2 and g.mano.size() > 1:
+	if liv >= 2 and g.pend.k != "capo" and g.mano.size() > 1:
 		var rice := m.sx(i) if S.era != 2 else m.dx(i)
 		var danno := _valore_carta_grezzo(m, rice, id)
-		v += danno * (.22 if liv == 2 else .34)
+		v += danno * (w("nega2") if liv == 2 else w("nega"))
 	return v
 
 static func _val_moneta(era: int, monete: int) -> float:
 	# all'inizio le monete servono per comprare; alla fine valgono un terzo di punto
-	var base: float = [0.0, .75, .55, .40][era]
+	var base: float = [0.0, w("m1"), w("m2"), w("m3")][era]
 	if monete < 3:
 		base += .15
 	return base
@@ -137,7 +172,7 @@ static func _valore_costruzione(m: Motore, i: int, id: String, spesa: int, ps: i
 	# monete: valore secondo l'era
 	v += (guad - spesa) * _val_moneta(era, g.monete)
 	# chi riceve le monete ne approfitta un po'
-	v -= (ps + pd) * .12
+	v -= (ps + pd) * w("vicino")
 	v += _futuro(m, i, c, sci_prima)
 	return v
 
@@ -160,23 +195,23 @@ static func _futuro(m: Motore, i: int, c: Dictionary, sci: Dictionary) -> float:
 				var best := 0.0
 				for ch in o:
 					best = maxf(best, dom[ch] / (1.0 + mie.get(ch, 0.0) * 1.3))
-				var w := best * (1.0 + (o.length() - 1) * .25) * .85
-				v += w * resto * .55
+				var peso := best * (1.0 + (o.length() - 1) * .25) * .85
+				v += peso * resto * w("res")
 			"comm":
-				v += resto * (.9 if e[2] == "sd" else .6)
+				v += resto * w("comm") * (1.0 if e[2] == "sd" else .66)
 			"scudi":
 				v += _valore_scudi(m, i, int(e[1]))
 			"sci":
 				if era < 3:
 					# un simbolo vale di più se ne arriveranno altri
 					var n: int = sci.co + sci.in + sci.ta + sci.jolly
-					v += (3 - era) * (.7 + n * .25)
+					v += (3 - era) * (w("sci0") + n * w("sci1"))
 	# catene: costruzioni gratuite in futuro
 	if era < 3:
 		for id in Motore.C:
 			var d: Dictionary = Motore.C[id]
 			if d.da.has(c.id) and d.era > era:
-				v += .9 + d.r.length() * .25
+				v += w("catena") + d.r.length() * .25
 	return v
 
 ## Valore di n scudi in più: guarda i due vicini adesso e nelle ere che restano
@@ -190,13 +225,13 @@ static func _valore_scudi(m: Motore, i: int, n: int) -> float:
 		var prima := signf(mio - suo)
 		var dopo := signf(mio + n - suo)
 		var posta: float = Motore.VITTORIA[era] + 1
-		v += (dopo - prima) * posta * .5
+		v += (dopo - prima) * posta * w("mil")
 		# se si resta indietro di molto non serve inseguire
 		if mio + n < suo - 2:
 			v -= .3
 		# vantaggio per le ere future
 		if era < 3:
-			v += n * .25 * (3 - era) * (1.0 if mio + n >= suo else .5)
+			v += n * w("milf") * (3 - era) * (1.0 if mio + n >= suo else .5)
 	return v
 
 static func _valore_fase(m: Motore, i: int, ps: int, pd: int) -> float:
@@ -225,7 +260,30 @@ static func _valore_fase(m: Motore, i: int, ps: int, pd: int) -> float:
 			"scarti": v += 4.0 if S.scarti.size() > 3 else 2.0
 			"settima": v += 2.0 * (3 - S.era + 1)
 			"copia_gilda": v += 5.0
-	return v + .6
+	return v + w("fase")
+
+## Valore di un leader per la partita che resta: punti di adesso più quanto crescerà
+static func valore_capo(m: Motore, i: int, id: String) -> float:
+	return _valore_costruzione(m, i, id, 0, 0, 0) + _extra_capo(m, i, id) - Motore.C[id].m * .35
+static func _extra_capo(m: Motore, i: int, id: String) -> float:
+	var era: int = m.S.era
+	var resto: float = 3.0 - era + 1.0
+	var v := 0.0
+	for e in Motore.C[id].eff:
+		match e[0]:
+			"sconto": v += 1.6 * resto
+			"gratis_col": v += 5.0 if era < 3 else 2.0
+			"capi_gratis": v += 1.5 * float(m.S.g[i].capi.size())
+			"banca": v += 1.3 * resto
+			"su_catena", "su_colore": v += 1.0 * resto
+			"su_commercio": v += .9 * resto
+			"su_vittoria": v += .8 * resto
+			"tomiri": v += 1.0 * resto
+			"pv_per": v += float(e[3]) * 1.3 * (resto - 1.0)
+			"pv_set": v += 2.0 * (resto - 1.0)
+			"pv_monete": v += 1.5 * (resto - 1.0)
+			"scarti": v += 2.5 if m.S.scarti.size() > 4 else .5
+	return v
 
 ## Valore approssimato di una carta per un giocatore qualsiasi (senza pagare): serve per togliere carte ai vicini
 static func _valore_carta_grezzo(m: Motore, j: int, id: String) -> float:
@@ -233,7 +291,7 @@ static func _valore_carta_grezzo(m: Motore, j: int, id: String) -> float:
 	if m.ha_costruito(g, id):
 		return 0.0
 	var v := _valore_costruzione(m, j, id, 0, 0, 0)
-	var o := m.pagamenti(j, Motore.C[id].r)
+	var o := m.pagamenti(j, Motore.C[id].r, m.ha_eff(g, "sconto", Motore.C[id].col))
 	if o.is_empty() and not m.catena(g, id):
 		v *= .35
 	return maxf(v, 0.0)
@@ -245,8 +303,14 @@ static func perche(m: Motore, i: int, z: Array) -> String:
 		if z[0] < 0:
 			return "Fra gli scarti non c'è niente che valga la pena."
 		return "Dagli scarti conviene prendere %s." % Motore.C[m.S.scarti[z[0]]].nome
-	var id: String = g.mano[z[1]]
+	if g.pend.k == "draft":
+		return "Conviene tenere %s." % Motore.C[g.capi_mano[z[0]]].nome
+	if g.pend.k == "recluta":
+		return "Conviene non reclutare nessuno." if z[0] < 0 else "Conviene reclutare %s." % Motore.C[g.capi[z[0]]].nome
+	var id: String = m.mano_di(g)[z[1]]
 	var c: Dictionary = Motore.C[id]
+	if c.col == "bianco" and z[0] == 0:
+		return "Conviene reclutare %s: %s" % [c.nome, Motore.testo_carta(id)]
 	match z[0]:
 		1:
 			return "Conviene costruire la fase della meraviglia, usando %s che ti serve poco." % c.nome
@@ -264,6 +328,7 @@ static func perche(m: Motore, i: int, z: Array) -> String:
 		"comm": t += ": comprare dai vicini ti costerà meno"
 		"monete", "monete_per": t += ": monete subito"
 		"pv_per": t += ": a fine partita vale parecchio"
-	if z[2] + z[3] > 0:
-		t += " (paghi %d)" % (z[2] + z[3])
+	var pb: int = z[4] if z.size() > 4 else 0
+	if z[2] + z[3] + pb > 0:
+		t += " (paghi %d)" % (z[2] + z[3] + pb)
 	return t + "."

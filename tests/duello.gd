@@ -3,15 +3,18 @@ extends SceneTree
 func _init() -> void:
 	Motore.carica()
 	var N := int(OS.get_environment("PARTITE")) if OS.get_environment("PARTITE") != "" else 20
-	var liv := [3, 2, 1, 0]
+	var liv: Array = Array(OS.get_environment("LIVELLI").split(",")).map(func(x): return int(x)) if OS.get_environment("LIVELLI") != "" else [3, 2, 1, 0]
 	var somma := {}
 	var vinte := {}
 	for l in liv:
 		somma[l] = 0
 		vinte[l] = 0
+	var conta := {}
+	for l in liv:
+		conta[l] = conta.get(l, 0) + 1
 	var t0 := Time.get_ticks_msec()
 	for p in N:
-		var n := 4
+		var n := liv.size()
 		var gg := []
 		var L := liv.duplicate()
 		L.shuffle()
@@ -34,7 +37,7 @@ func _init() -> void:
 		for i in n:
 			somma[L[i]] += m.S.punti[i].tot
 		vinte[L[m.S.classifica[0]]] += 1
-	for l in liv:
-		print("livello %d: media %.1f, vinte %d" % [l, somma[l] / float(N), vinte[l]])
+	for l in conta:
+		print("livello %d: media %.1f, vinte %d" % [l, somma[l] / float(N * conta[l]), vinte[l]])
 	print("tempo per partita %d ms" % ((Time.get_ticks_msec() - t0) / N))
 	quit()
