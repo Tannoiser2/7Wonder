@@ -2,7 +2,7 @@
 """Controlla che ogni carattere usato nei testi del gioco esista nei font (niente quadratini).
 
 Uso: python3 tools/controlla_glifi.py
-Legge le stringhe di scripts/*.gd e della pagina dei telefoni e le confronta con Grenze Gotisch (titoli)
+Legge le stringhe di scripts/*.gd e della pagina dei telefoni e le confronta con Cinzel (titoli)
 e Alegreya Sans (testi); aggiunge i testi delle carte. Esce con errore se manca qualcosa.
 """
 import glob, os, re, sys
@@ -22,10 +22,12 @@ for f in [R + '/web/js/telefono.js', R + '/web/shell.html', R + '/web/telefono.h
     testi += re.findall(r"'((?:[^'\\]|\\.)*)'", src)
     testi += re.findall(r'`([^`]*)`', src, re.S)
     testi += re.findall(r'>([^<>{}]+)<', src)
-testi += [x for c in __import__('json').load(open(R + '/assets/dati/testi.json', encoding='utf-8')) for x in c]
+_t = __import__('json').load(open(R + '/assets/dati/testi.json', encoding='utf-8'))
+testi += [x for c in _t['carte'].values() for x in c] + list(_t['mer'].values())
+testi += [__import__('re').sub(r'\[/?\w+\]', '', t) for t in []]
 caratteri = set(''.join(testi)) - set('\n\t\r')
 errori = 0
-for font in ['GrenzeGotisch_700.ttf', 'AlegreyaSans_500.ttf', 'AlegreyaSans_700.ttf', 'AlegreyaSans_800.ttf', 'AlegreyaSans_500i.ttf']:
+for font in ['Cinzel_700.ttf', 'CinzelDecorative_700.ttf', 'AlegreyaSans_500.ttf', 'AlegreyaSans_700.ttf', 'AlegreyaSans_800.ttf', 'AlegreyaSans_500i.ttf']:
     cmap = TTFont(R + '/assets/font/' + font).getBestCmap()
     manca = sorted(ch for ch in caratteri if ord(ch) not in cmap and ord(ch) > 31)
     if manca:

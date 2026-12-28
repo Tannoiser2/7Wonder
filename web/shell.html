@@ -4,39 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#7ba9b8">
-<title>Castle Combo</title>
+<meta name="theme-color" content="#1a120c">
+<title>7 Wonders</title>
 <style>
-@font-face { font-family: 'Titoli'; src: url('font/GrenzeGotisch_700.ttf'); }
+@font-face { font-family: 'Titoli'; src: url('font/Cinzel_700.ttf'); }
 @font-face { font-family: 'Testo'; src: url('font/AlegreyaSans_700.ttf'); }
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
-body { color: #1a2e3b; background: #7ba9b8 url('pietra.webp') center / cover; overflow: hidden; touch-action: none; font-family: 'Testo', sans-serif; }
+body { color: #f5e8c7; background: #1a120c; overflow: hidden; touch-action: none; font-family: 'Testo', sans-serif; }
 #canvas { display: block; width: 100vw; height: 100vh; }
 #canvas:focus { outline: none; }
 #avvio { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-  background: #7ba9b8 url('pietra.webp') center / cover; z-index: 10; text-align: center; padding: 20px; }
+  background: #1a120c; z-index: 10; text-align: center; padding: 20px; }
 #avvio .ill { width: min(560px, 74vw); max-height: 48vh; object-fit: contain; }
 #avvio .logo { width: min(560px, 80vw); }
-#avvio .box { background: #f9f1dd; border: 3px solid #1a2e3b; border-radius: 18px 12px 20px 13px; padding: 10px 26px; max-width: 640px; }
+#avvio .box { background: #f5e8c7; color: #1a120c; border: 3px solid #54361c; border-radius: 18px 12px 20px 13px; padding: 10px 26px; max-width: 640px; }
 #avvio .piccolo { font-size: 19px; margin: 6px 0; }
-#avvio a { color: #c73a2e; }
-#stato { color: #1a2e3b; font-family: 'Titoli', sans-serif; font-size: 24px; min-height: 34px; }
-#stato progress { width: 320px; height: 16px; max-width: 70vw; accent-color: #c73a2e; }
+#avvio a { color: #a8382a; }
+#stato { color: #fcdb80; font-family: 'Titoli', sans-serif; font-size: 24px; min-height: 34px; }
+#stato progress { width: 320px; height: 16px; max-width: 70vw; accent-color: #e0a83d; }
 </style>
 $GODOT_HEAD_INCLUDE
 </head>
 <body>
 <canvas id="canvas">Il tuo browser non supporta i canvas.</canvas>
 <div id="avvio">
-  <img class="ill" src="messaggero.webp" alt="">
-  <img class="logo" src="logo.webp" alt="Castle Combo">
+  <img class="ill" src="img/copertina_piccola.webp" alt="7 Wonders">
   <div class="box">
     <p class="piccolo">Hai inquadrato un codice per giocare dal telefono? <a href="telefono.html">Apri la pagina del telefono</a></p>
   </div>
   <div id="stato"></div>
 </div>
 <script src="js/vendor/qrcode.js"></script>
-<div id="versione" style="position:fixed;right:8px;bottom:6px;color:#1a2e3b;font-size:13px;z-index:11">versione __VERSIONE__</div>
+<div id="versione" style="position:fixed;right:8px;bottom:6px;color:#ddc99e;font-size:13px;z-index:11">versione __VERSIONE__</div>
 <script src="$GODOT_URL?v=__VERSIONE__"></script>
 <script type="module">
 import './js/ponte.js?v=__VERSIONE__';

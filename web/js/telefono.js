@@ -1,0 +1,325 @@
+// Il telefono del giocatore: entra nella stanza col QR code, vede la sua mano e la sua città e sceglie da qui.
+// Il tavolo con tutte le città resta sullo schermo grande (TV, iPad o computer).
+import { creaRete, RADICE, unisci } from './rete.js';
+
+const VERSIONE = '__VERSIONE__';
+const q = new URLSearchParams(location.search);
+const vera = document.getElementById('app');
+let app = vera;
+let ditoGiu = false;
+let daRifare = false;
+const COLORI = ['#cc3d29', '#2673bf', '#459938', '#e0ab1f', '#8545a8', '#eb7821', '#249e9e'];
+const ORDINE = ['marrone', 'grigio', 'giallo', 'rosso', 'blu', 'verde', 'viola'];
+const ERE = ['', 'I', 'II', 'III'];
+
+let TESTI = {};
+let rete = null;
+let uid = '';
+let codice = (q.get('s') || '').toUpperCase().slice(0, 4);
+let nome = '';
+let mioVolto = Math.floor(Math.random() * 12);
+try {
+  nome = localStorage.getItem('settemeraviglie_nome') || '';
+  const v = localStorage.getItem('settemeraviglie_volto');
+  if (v !== null) mioVolto = Number(v);
+} catch (e) { /* ok */ }
+let stato = null;
+let dentro = false;
+let sel = -1;
+let pag = {};
+let nd = -1;
+let inviata = -1;
+let errore = '';
+let grande = '';
+let scheda = 'mano';
+let chi = -1;
+let consiglioChiesto = false;
+
+function el(tag, attr, figli) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attr || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'testo') e.textContent = v;
+    else if (k === 'tocca') e.addEventListener('click', v);
+    else if (k === 'classe') e.className = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const f of figli || []) if (f) e.appendChild(f);
+  return e;
+}
+const icona = (n) => el('img', { src: `img/icone/${n}.png`, alt: '' });
+const ris = (ic, n) => el('span', { classe: 'ris' }, [icona(ic), document.createTextNode(String(n))]);
+const volto = (g, attr) => el('div', { classe: 'volto ' + (attr?.classe || ''), style: `background:${COLORI[g.col % 7]}`, tocca: attr?.tocca }, [el('img', { src: `img/volti/${(g.volto ?? 0) % 12}.webp`, alt: g.nome || '' })]);
+const imgCarta = (id) => `img/carte/${id}.webp`;
+const militare = (g) => (g.mil || []).reduce((a, b) => a + b, 0);
+
+// ---------------------------------------------------------------- rete
+async function entra() {
+  errore = '';
+  try {
+    if (!Object.keys(TESTI).length) TESTI = await (await fetch('dati/testi.json?v=' + VERSIONE)).json();
+    if (!rete) { const r = creaRete(); uid = await r.init(); rete = r; }
+    const h = await rete.get(`${RADICE}/${codice}/host`);
+    if (!h) { errore = 'La stanza ' + codice + ' non esiste. Controlla il codice sulla TV.'; disegna(); return; }
+    try { localStorage.setItem('settemeraviglie_nome', nome); localStorage.setItem('settemeraviglie_volto', String(mioVolto)); } catch (e) { /* ok */ }
+    await rete.set(`${RADICE}/${codice}/seats/${uid}`, { uid, name: nome.trim().slice(0, 14) || 'Giocatore', volto: mioVolto });
+    dentro = true;
+    try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ }
+    rete.on(`${RADICE}/${codice}/game`, (v) => {
+      const j = unisci(v);
+      if (!j) return;
+      try { stato = JSON.parse(j); } catch (e) { return; }
+      if (stato.attesa) { stato = null; nd = -1; inviata = -1; sel = -1; scheda = 'mano'; disegna(); return; }
+      const p = stato.mani?.[uid]?.pend;
+      if ((p ? p.nd : -1) !== nd) {
+        nd = p ? p.nd : -1;
+        sel = -1;
+        pag = {};
+        if (p) { scheda = 'mano'; grande = ''; try { navigator.vibrate?.(40); } catch (e) { /* ok */ } }
+      }
+      const c = stato.mani?.[uid]?.cons;
+      if (c && c.nd === nd && consiglioChiesto) {
+        consiglioChiesto = false;
+        if (c.r && c.r.length > 1 && p?.k !== 'scarti') sel = c.r[1];
+      }
+      disegna();
+    });
+  } catch (e) {
+    errore = 'Non riesco a collegarmi: ' + (e?.message || e);
+  }
+  disegna();
+}
+document.addEventListener('visibilitychange', async () => {
+  if (dentro && document.visibilityState === 'visible') { try { await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ } }
+});
+const manda = (k, v) => rete.push(`${RADICE}/${codice}/acts`, { s: uid, k, v: JSON.stringify(v) });
+function invia(d, sc) {
+  if (inviata === d.nd) return;
+  inviata = d.nd;
+  manda('a', { nd: d.nd, sc });
+  // se la TV non risponde entro qualche secondo si può riprovare
+  setTimeout(() => { if (inviata === d.nd && nd === d.nd) { inviata = -1; disegna(); } }, 8000);
+  disegna();
+}
+
+// ---------------------------------------------------------------- disegno
+function disegna() {
+  if (ditoGiu) { daRifare = true; return; }
+  daRifare = false;
+  app = document.createElement('div');
+  if (!dentro) paginaIngresso();
+  else if (!stato) paginaAttesa();
+  else paginaGioco();
+  if (grande) {
+    const t = TESTI.carte?.[grande] || ['', '', ''];
+    app.appendChild(el('div', { id: 'grande', tocca: () => { grande = ''; disegna(); } }, [
+      el('img', { src: imgCarta(grande) }),
+      el('div', { classe: 'nota' }, [el('div', { classe: 'titoletto', testo: t[0] }), el('div', { testo: 'Costo: ' + t[2] }), el('div', { testo: t[1] })])]));
+  }
+  const nuovi = [...app.children];
+  const vecchi = [...vera.children];
+  nuovi.forEach((n, i) => {
+    if (!vecchi[i]) vera.appendChild(n);
+    else if (vecchi[i].outerHTML !== n.outerHTML) vera.replaceChild(n, vecchi[i]);
+  });
+  for (const x of vecchi.slice(nuovi.length)) x.remove();
+}
+document.addEventListener('pointerdown', () => { ditoGiu = true; }, true);
+const alza = () => setTimeout(() => { ditoGiu = false; if (daRifare) disegna(); }, 30);
+document.addEventListener('pointerup', alza, true);
+document.addEventListener('pointercancel', alza, true);
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+window.addEventListener('resize', () => disegna());
+
+// una carta: si tocca per sceglierla, si tiene premuta per leggerla
+function carta(id, o = {}) {
+  const e = el('div', { classe: 'carta ' + (o.classe || ''), style: o.style || '' }, [
+    el('img', { src: imgCarta(id), alt: TESTI.carte?.[id]?.[0] || '' }),
+    o.nastro ? el('div', { classe: 'nastro ' + (o.colNastro || 'bronzo'), testo: o.nastro }) : null]);
+  let t = 0;
+  let lungo = false;
+  const apri = () => { grande = id; ditoGiu = false; disegna(); };
+  e.addEventListener('pointerdown', () => { lungo = false; t = setTimeout(() => { lungo = true; apri(); }, 480); });
+  for (const n of ['pointerup', 'pointerleave', 'pointercancel']) e.addEventListener(n, () => clearTimeout(t));
+  e.addEventListener('click', () => { if (lungo) return; if (o.tocca) o.tocca(); else apri(); });
+  return e;
+}
+
+function paginaIngresso() {
+  const b = el('div', { classe: 'ingresso' });
+  b.appendChild(el('img', { classe: 'ill', src: 'img/copertina_piccola.webp', alt: '7 Wonders' }));
+  const ic = el('input', { id: 'codice', placeholder: 'Codice di 4 lettere', maxlength: '4', value: codice, autocapitalize: 'characters', autocomplete: 'off' });
+  ic.addEventListener('input', () => { codice = ic.value.toUpperCase().trim(); });
+  const inn = el('input', { id: 'nome', placeholder: 'Il tuo nome', maxlength: '14', value: nome, autocomplete: 'off' });
+  inn.addEventListener('input', () => { nome = inn.value; });
+  b.appendChild(ic);
+  b.appendChild(inn);
+  b.appendChild(el('div', { classe: 'ritratti' }, [...Array(12).keys()].map((i) => volto({ col: 0, volto: i }, { classe: i === mioVolto ? 'qui2' : '', tocca: () => { mioVolto = i; disegna(); } }))));
+  if (errore) b.appendChild(el('div', { classe: 'errore', testo: errore }));
+  b.appendChild(el('button', { classe: 'ok', testo: 'Entra', style: 'flex:none;width:min(360px,88vw)', tocca: () => {
+    if (codice.length !== 4) { errore = 'Scrivi le 4 lettere che vedi sulla TV'; disegna(); return; }
+    if (!nome.trim()) { errore = 'Scrivi il tuo nome'; disegna(); return; }
+    entra();
+  } }));
+  app.appendChild(b);
+}
+function paginaAttesa() {
+  app.appendChild(el('div', { classe: 'ingresso' }, [
+    el('img', { classe: 'ill', src: 'img/copertina_piccola.webp', alt: '' }),
+    el('div', { classe: 'nota' }, [el('div', { classe: 'titoletto', testo: 'Ci sei, ' + (nome.trim() || 'Giocatore') + '!' }), el('div', { testo: 'Stanza ' + codice + '. Si comincia quando il tavolo dà il via: qui arriveranno le tue carte.' })])]));
+}
+// chi entra a partita cominciata prende il posto di un giocatore artificiale
+function paginaPosto() {
+  const b = el('div', { classe: 'ingresso' }, [el('div', { classe: 'nota' }, [el('div', { classe: 'titoletto', testo: 'La partita è già cominciata' }), el('div', { testo: 'Puoi prendere il posto di un giocatore artificiale:' })])]);
+  stato.g.forEach((g, i) => { if (g.ia) b.appendChild(el('button', { style: 'flex:none;width:min(360px,88vw)', testo: g.nome + ' (' + (TESTI.mer?.[g.mer] || g.mer) + ')', tocca: () => manda('posto', { i, nome: nome.trim() || 'Giocatore' }) })); });
+  app.appendChild(b);
+}
+
+function paginaGioco() {
+  const mia = stato.mani?.[uid];
+  if (!mia) { paginaPosto(); return; }
+  const io = stato.g[mia.i];
+  const d = mia.pend && inviata !== mia.pend.nd ? mia.pend : null;
+  app.appendChild(el('div', { classe: 'testa' }, [volto(io), el('div', { classe: 'nome', testo: io.nome }), ris('moneta', io.monete), ris('scudo', io.scudi), ris('militare', militare(io)),
+    ris('punti', stato.fine ? stato.punti[mia.i].tot : io.ora)]));
+  if (stato.fine) { paginaFine(mia); return; }
+  let t = `Era ${ERE[stato.era]} · turno ${Math.min(stato.turno, 6)}`;
+  if (d) t = d.k === 'scarti' ? 'Alicarnasso: scegli una carta dagli scarti' : (d.k === 'settima' ? 'Babilonia: puoi giocare l\'ultima carta' : (sel < 0 ? 'Tocca una carta per sceglierla' : 'Che cosa ne fai?'));
+  else {
+    const aspetta = stato.g.filter((g) => g.attesa).map((g) => g.nome);
+    t = aspetta.length ? 'Aspetto ' + aspetta.join(', ') : 'Si passa la mano...';
+  }
+  app.appendChild(el('div', { classe: 'cosa' + (d ? '' : ' fermo'), testo: t }));
+  const c = el('div', { classe: 'corpo' });
+  let piede = null;
+  if (scheda === 'mano') piede = corpoMano(c, mia, io, d);
+  else if (scheda === 'citta') corpoCitta(c, mia.i);
+  else corpoVicini(c, mia.i);
+  app.appendChild(c);
+  if (piede) app.appendChild(piede);
+  app.appendChild(el('div', { classe: 'schede' }, [['mano', 'Mano'], ['citta', 'La mia città'], ['vicini', 'Le altre']].map(([k, n]) => el('div', { classe: k === scheda ? 'qui2' : '', testo: n, tocca: () => { scheda = k; disegna(); } }))));
+}
+
+function testoPaga(p, m, i) {
+  const n = stato.g.length;
+  const s = [];
+  if (m > 0) s.push(`${m} alla banca`);
+  if (p[0] > 0) s.push(`${p[0]} a ${stato.g[(i + 1) % n].nome}`);
+  if (p[1] > 0) s.push(`${p[1]} a ${stato.g[(i + n - 1) % n].nome}`);
+  return s.length ? ' (' + s.join(', ') + ')' : '';
+}
+
+function corpoMano(c, mia, io, d) {
+  const M = mia.mano || [];
+  const O = mia.opz || [];
+  const W = Math.min(620, window.innerWidth) - 16;
+  const H = window.innerHeight;
+  if (d && d.k === 'scarti') {
+    const L = stato.sca || [];
+    const ok = mia.ok_scarti || [];
+    const col = Math.min(5, Math.max(3, Math.ceil(Math.sqrt(L.length * 1.4))));
+    c.appendChild(el('div', { classe: 'mano', style: `grid-template-columns:repeat(${col},1fr)` }, L.map((id, k) => carta(id, { classe: ok[k] ? (sel === k ? 'sel' : '') : 'spenta', tocca: ok[k] ? () => { sel = k; disegna(); } : undefined }))));
+    return el('div', { classe: 'azioni' }, [el('div', { classe: 'riga' }, [
+      el('button', { testo: 'Nessuna', tocca: () => invia(d, [-1]) }),
+      el('button', { classe: 'ok', disabled: sel < 0, testo: 'Costruisci gratis', tocca: () => invia(d, [sel]) })])]);
+  }
+  if (!M.length) {
+    c.appendChild(el('div', { classe: 'nota piccola', testo: 'Le carte arrivano all\'inizio dell\'era.' }));
+    return null;
+  }
+  // le carte più grandi possibile, senza scorrere: colonne e righe secondo lo spazio
+  const spazio = H - 120 - (sel >= 0 ? 210 : 70);
+  let best = { cw: 0, col: 4 };
+  for (let col = 2; col <= 4; col++) {
+    const righe = Math.ceil(M.length / col);
+    const cw = Math.min((W - (col - 1) * 7) / col, (spazio / righe - 7) * 520 / 801);
+    if (cw > best.cw) best = { cw, col };
+  }
+  const cons = mia.cons && mia.cons.nd === nd ? mia.cons : null;
+  c.appendChild(el('div', { classe: 'mano', style: `grid-template-columns:repeat(${best.col},${Math.floor(best.cw)}px)` }, M.map((id, k) => {
+    const o = O[k] || {};
+    let nastro = '';
+    let colN = 'bronzo';
+    if (o.doppia) { nastro = 'Già costruita'; colN = 'grigio'; } else if (o.gratis === 'catena') { nastro = 'Gratis: catena'; colN = 'verde'; } else if (!o.c || !o.c.length) { nastro = 'Non puoi costruirla'; colN = 'grigio'; } else {
+      const tot = o.c[0][0] + o.c[0][1] + (o.m || 0);
+      if (tot > 0) nastro = `Costa ${tot}`;
+    }
+    const spenta = !d || (!o.c?.length && !o.f?.length && !o.o) ? ' spenta' : '';
+    return carta(id, { classe: (sel === k ? 'sel' : (cons && cons.r[1] === k ? 'cons' : '')) + (d ? '' : ' spenta'), nastro: d ? nastro : '', colNastro: colN, tocca: d ? () => { sel = sel === k ? -1 : k; disegna(); } : undefined });
+  })));
+  if (cons && cons.t) c.appendChild(el('div', { classe: 'nota piccola', testo: cons.t }));
+  if (!d) return null;
+  if (sel < 0 || sel >= M.length) {
+    return el('div', { classe: 'azioni' }, [el('button', { classe: 'blu', testo: 'Consiglio', tocca: () => { consiglioChiesto = true; manda('cons', {}); } })]);
+  }
+  const o = O[sel] || {};
+  const B = [];
+  if (!o.doppia) {
+    if (o.gratis === 'catena') B.push(el('button', { classe: 'ok', testo: 'Costruisci gratis', tocca: () => invia(d, [0, sel, 0, 0]) }));
+    else if (o.c && o.c.length) {
+      const ip = (pag[sel] || 0) % o.c.length;
+      const p = o.c[ip];
+      B.push(el('button', { classe: 'ok', testo: 'Costruisci' + testoPaga(p, o.m || 0, mia.i), tocca: () => invia(d, [0, sel, p[0], p[1]]) }));
+      if (o.c.length > 1) B.push(el('button', { testo: `Altro modo di pagare (${ip + 1} di ${o.c.length})`, tocca: () => { pag[sel] = ip + 1; disegna(); } }));
+    }
+    if (o.o) B.push(el('button', { classe: 'ok', testo: 'Costruisci gratis (Olimpia)', tocca: () => invia(d, [3, sel, 0, 0]) }));
+  }
+  const riga = [];
+  if (o.f && o.f.length) riga.push(el('button', { testo: 'Meraviglia' + testoPaga(o.f[0], 0, mia.i), tocca: () => invia(d, [1, sel, o.f[0][0], o.f[0][1]]) }));
+  riga.push(el('button', { testo: 'Vendi: +3', tocca: () => invia(d, [2, sel, 0, 0]) }));
+  B.push(el('div', { classe: 'riga' }, riga));
+  return el('div', { classe: 'azioni' }, B);
+}
+
+// la città: plancia, risorse e carte per colore
+function citta(c, j, alt) {
+  const g = stato.g[j];
+  c.appendChild(el('img', { classe: 'plancia', src: `img/meraviglie/${g.mer}_${g.lato ? 'b' : 'a'}.webp`, alt: TESTI.mer?.[g.mer] || '' }));
+  const fasi = el('div', { classe: 'prod' }, [document.createTextNode(`Fasi costruite: ${g.fasi}   `)]);
+  for (const f of g.prod || []) {
+    const s = el('span', { classe: f[0].length > 1 ? 'scelta' : '' }, [...f[0]].map((r) => icona(r)));
+    fasi.appendChild(s);
+  }
+  c.appendChild(fasi);
+  const per = {};
+  for (const id of g.carte) { const k = TESTI.carte?.[id]?.[3] || 'marrone'; (per[k] = per[k] || []).push(id); }
+  const usati = ORDINE.filter((k) => per[k]);
+  if (!usati.length) { c.appendChild(el('div', { classe: 'nota piccola', testo: 'Nessun edificio, per ora.' })); return; }
+  const W = Math.min(620, window.innerWidth) - 16;
+  const cw = Math.min((W - 6 * 5) / Math.max(usati.length, 5), 110);
+  const ch = cw * 801 / 520;
+  const maxn = Math.max(...usati.map((k) => per[k].length));
+  const fascia = Math.min(ch * 0.26, (alt - ch) / Math.max(maxn - 1, 1));
+  c.appendChild(el('div', { classe: 'pile', style: `height:${ch + fascia * (maxn - 1)}px` }, usati.map((k) => el('div', { classe: 'pila', style: `width:${cw}px;height:${ch + fascia * (per[k].length - 1)}px` },
+    per[k].map((id, n) => carta(id, { style: `top:${n * fascia}px;width:${cw}px` }))))));
+}
+function corpoCitta(c, i) {
+  const W = Math.min(620, window.innerWidth) - 16;
+  citta(c, i, window.innerHeight - 200 - W / 2.27);
+}
+function corpoVicini(c, i0) {
+  if (chi < 0 || chi >= stato.g.length) chi = (i0 + 1) % stato.g.length;
+  const n = stato.g.length;
+  c.appendChild(el('div', { classe: 'facce' }, stato.g.map((g, i) => volto(g, { classe: i === chi ? 'qui2' : '', tocca: () => { chi = i; disegna(); } }))));
+  const g = stato.g[chi];
+  const dove = chi === (i0 + 1) % n ? ' (a sinistra)' : (chi === (i0 + n - 1) % n ? ' (a destra)' : (chi === i0 ? ' (tu)' : ''));
+  c.appendChild(el('div', { classe: 'titoletto', style: 'color:var(--oro2);text-align:center' }, [document.createTextNode(g.nome + dove + '  '), ris('moneta', g.monete), document.createTextNode(' '), ris('scudo', g.scudi)]));
+  const W = Math.min(620, window.innerWidth) - 16;
+  citta(c, chi, window.innerHeight - 290 - W / 2.27);
+}
+function paginaFine(mia) {
+  const P = stato.punti;
+  const cl = stato.classifica;
+  const pos = cl.indexOf(mia.i) + 1;
+  app.appendChild(el('div', { classe: 'cosa', testo: pos === 1 ? 'Hai vinto! La tua civiltà è la più grande.' : `Sei ${pos}° su ${stato.g.length}. Vince ${stato.g[cl[0]].nome}.` }));
+  const c = el('div', { classe: 'corpo' });
+  const righe = [['', ''], ['Militari', 'mil'], ['Tesoro', 'oro'], ['Meraviglia', 'mer'], ['Civili', 'blu'], ['Commercio', 'giallo'], ['Scienza', 'verde'], ['Gilde', 'viola'], ['Totale', 'tot']];
+  const t = el('table', {});
+  t.appendChild(el('tr', {}, [el('th', { testo: '' }), ...cl.map((i) => el('th', { testo: stato.g[i].nome.slice(0, 8) }))]));
+  for (const [n, k] of righe.slice(1)) t.appendChild(el('tr', { classe: k === 'tot' ? 'io' : '' }, [el('td', { testo: n }), ...cl.map((i) => el('td', { testo: String(P[i][k]) }))]));
+  c.appendChild(t);
+  app.appendChild(c);
+}
+
+if (codice.length === 4 && nome.trim()) entra();
+disegna();

@@ -12,8 +12,8 @@ $GODOT --headless --path . --export-release "Web" build/web/index.html
 test -f build/web/index.pck
 cp -r web/telefono.html web/js web/css web/font build/web/
 mkdir -p build/web/img build/web/dati
-cp -r assets/img/carte assets/img/icone assets/img/volti assets/img/dorso_c.webp assets/img/dorso_v.webp build/web/img/
-cp assets/img/logo.webp assets/img/messaggero.webp assets/img/pietra.webp assets/img/legno.webp build/web/
+cp -r assets/img/carte assets/img/icone assets/img/volti assets/img/meraviglie build/web/img/
+cp assets/img/copertina_piccola.webp assets/img/tavolo.webp build/web/img/
 cp assets/dati/carte.json assets/dati/testi.json build/web/dati/
 find build/web/img -name "*.import" -delete
 # numero di versione (data e ora) per non far usare al browser i file vecchi

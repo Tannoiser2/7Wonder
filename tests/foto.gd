@@ -1,0 +1,120 @@
+extends SceneTree
+## Fotografie dell'interfaccia.
+## xvfb-run godot --path . -s tests/foto.gd -- LARGxALT cartella scena [avversari] [seme]
+## scene: menu, gioco, tv, fine, regole, tutorial, finestre
+var main
+var cart := ""
+var pref := ""
+func _init() -> void:
+	var a := OS.get_cmdline_user_args()
+	var p := a[0].split("x")
+	cart = a[1]
+	pref = a[0]
+	DirAccess.make_dir_recursive_absolute(cart)
+	root.size = Vector2i(int(p[0]), int(p[1]))
+	_giro.call_deferred(a)
+## Senza GPU disegnare costa: si disegnano solo gli ultimi fotogrammi prima della foto.
+## (Serve --fixed-fps 60; da togliere se il gioco userà particelle GPU.)
+func scatta(n: String, attesa := 40) -> void:
+	RenderingServer.render_loop_enabled = false
+	for i in attesa:
+		await process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in 5:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [cart, pref, n], .88)
+	RenderingServer.render_loop_enabled = false
+	print("foto ", n)
+## fa giocare le IA (e me con la IA) fino al turno t dell'era e
+func avanza(era: int, turno: int) -> void:
+	var lim := 2000
+	while lim > 0 and not main.m.S.fine:
+		lim -= 1
+		var S: Dictionary = main.m.S
+		if S.era == era and S.turno >= turno and S.g[0].pend != null and S.g[0].pend.k == "carta":
+			break
+		for i in S.n:
+			if S.g[i].pend != null:
+				main.m.rispondi(i, IA.scegli(main.m, i))
+				break
+	main._cambiato()
+func _giro(a: Array) -> void:
+	seed(int(a[4]) if a.size() > 4 else 7)
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	var p: PackedStringArray = a[0].split("x")
+	DisplayServer.window_set_size(Vector2i(int(p[0]), int(p[1])))
+	root.size = Vector2i(int(p[0]), int(p[1]))
+	await process_frame
+	main.scelte.audio = false
+	main.scelte.nome = "Stefano"
+	if a.size() > 3:
+		main.scelte.ia = int(a[3])
+	match a[2]:
+		"menu":
+			await scatta("splash", 70)
+			main._menu()
+			await scatta("menu")
+			main._prepara("ia")
+			await scatta("prepara")
+		"gioco":
+			main.modo = "ia"
+			main._avvia_partita()
+			avanza(1, 1)
+			await scatta("era1")
+			main._mano(2)
+			await scatta("scelta")
+			avanza(2, 3)
+			main._mano(0)
+			await scatta("era2")
+			avanza(3, 5)
+			main._mano(1)
+			await scatta("era3")
+		"tv":
+			main.modo = "tv"
+			main.posti = []
+			for k in int(main.scelte.ia):
+				main.posti.append({"uid": "", "nome": main.NOMI_IA[k], "ia": true, "volto": k})
+			main._avvia_partita()
+			avanza(2, 4)
+			await scatta("tv")
+		"fine":
+			main.modo = "ia"
+			main._avvia_partita()
+			avanza(4, 1)
+			await scatta("guerra", 30)
+			await scatta("fine_tavolo", 200)
+			main._apri("punteggio")
+			await scatta("punteggio", 400)
+		"regole":
+			main._apri("regole")
+			for k in Regole.PAGINE.size():
+				main._pag = k
+				main._regole()
+				await scatta("regole%02d" % k, 12)
+		"tutorial":
+			main._avvia_tutorial()
+			await scatta("tut0")
+			for k in 3:
+				main._comando("guida")
+			await scatta("tut3")
+			main._mano(0)
+			await scatta("tut3b")
+		"finestre":
+			main.modo = "ia"
+			main._avvia_partita()
+			avanza(3, 2)
+			main._citta_vista = 1
+			main._apri("citta")
+			await scatta("citta")
+			main._chiudi_finestra()
+			main._lente("pantheon")
+			await scatta("lente")
+			main._chiudi_finestra()
+			main._apri("scarti")
+			await scatta("scarti")
+			main._apri("diario")
+			await scatta("diario")
+	quit()
