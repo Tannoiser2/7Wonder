@@ -119,6 +119,41 @@ func _giro(a: Array) -> void:
 			await scatta("capi_sel")
 			avanza(3, 3)
 			await scatta("capi_era3")
+		"armada":
+			main.modo = "ia"
+			main.scelte.esp = ["armada"]
+			main.scelte.ia = 3
+			main.scelte.mer = ["siracusa", "giza", "rodi", "efeso"]
+			main.scelte.lati = "A"
+			main._avvia_partita()
+			avanza(2, 3)
+			main.m.S.g[0].monete = 14
+			main._cambiato()
+			var ci := 0
+			for k in main.m.S.g[0].mano.size():
+				if main.m.opzioni(0, main.m.S.g[0].mano[k]).get("cn", []).size() > 0:
+					ci = k
+			main._mano(ci)
+			main.tav._guerra = []
+			await scatta("armada_azioni")
+			var g: Dictionary = main.m.S.g[0]
+			g.vuole_nave = 1
+			g.pend = main.m._decisione(0, "nave")
+			main.m.S.ev += 1
+			main._cambiato()
+			await scatta("armada_nave")
+			main.m.rispondi(0, [3])
+			g.isola_scelta = ["abitata", "nebbie", "vento", "perduta"]
+			g.pend = main.m._decisione(0, "isola")
+			main.m.S.ev += 1
+			main._cambiato()
+			main._mano(1)
+			await scatta("armada_isola")
+			main.m.rispondi(0, [1])
+			main._cambiato()
+			main._citta_vista = 0
+			main._apri("citta")
+			await scatta("armada_citta")
 		"babele":
 			main.modo = "ia"
 			main.scelte.esp = ["torre", "progetti", "leaders"]

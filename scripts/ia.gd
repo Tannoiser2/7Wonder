@@ -67,6 +67,15 @@ static func mosse(m: Motore, i: int) -> Array:
 		for k in g.tess_mano.size():
 			L.append([k])
 		return L
+	if g.pend.k == "isola":
+		for k in g.isola_scelta.size():
+			L.append([k])
+		return L
+	if g.pend.k == "nave":
+		for c in 4:
+			if int(g.navi[c]) < 6 and not g.get("navi_usate", []).has(c):
+				L.append([c])
+		return L
 	if g.pend.k == "recluta":
 		for k in g.capi.size():
 			if m.costo_capo(i, g.capi[k]) <= g.monete:
@@ -95,6 +104,18 @@ static func mosse(m: Motore, i: int) -> Array:
 		if o.get("cp", []).size() > 0:
 			var p2: Array = o.cp[0]
 			L.append([0, k, p2[0], p2[1], p2[2], 0, 1])
+		if o.get("cn", []).size() > 0:
+			var p3: Array = o.cn[0]
+			L.append([0, k, p3[0], p3[1], p3[2], 0, 0, 1])
+		if o.get("on", []).size() > 0:
+			var p4: Array = o.on[0]
+			L.append([3, k, p4[0], p4[1], p4[2], 0, 0, 1])
+		for q in o.ff.size():
+			if o.ff[q].size() > 3 and (o.ff[q][3] as Array).size() > 0:
+				var p5: Array = o.ff[q][3][0]
+				L.append([1, k, p5[0], p5[1], p5[2], q, 0, 1])
+		if m.S.get("esp", []).has("armada") and int(g.navi[1]) < 6 and g.pend.k != "capo":
+			L.append([2, k, 1, 0, 0])
 		if g.get("tessere", []).size() > 0 and g.pend.k != "capo":
 			for t in g.tessere.size():
 				L.append([4, k, t])
@@ -136,6 +157,10 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 		return valore_capo(m, i, g.capi_mano[z[0]])
 	if g.pend.k == "babele":
 		return valore_tessera(m, i, g.tess_mano[z[0]])
+	if g.pend.k == "isola":
+		return valore_isola(m, i, g.isola_scelta[z[0]])
+	if g.pend.k == "nave":
+		return valore_nave(m, i, z[0])
 	if g.pend.k == "debito":
 		# un debito costa un punto; una moneta vale meno di un punto quasi sempre
 		return float(z[0]) * (1.0 - _val_moneta(S.era, g.monete))
@@ -161,14 +186,20 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 			var o := m.opzioni(i, id)
 			var pb: int = z[4] if z.size() > 4 else 0
 			var part: bool = z.size() > 6 and int(z[6]) == 1
-			var spesa: int = z[2] + z[3] + pb + (int(o.cm) if part else int(o.m))
+			var nav: bool = z.size() > 7 and int(z[7]) == 1
+			var spesa: int = z[2] + z[3] + pb + (int(o.cm) if part else (int(o.nm) if nav else int(o.m)))
 			v = _valore_costruzione(m, i, id, spesa, z[2], z[3])
 			if part:
 				v += _valore_partecipare(m, i)
+			if nav:
+				v += valore_nave(m, i, m.flotta_di(Motore.C[id].col))
 			if Motore.C[id].col == "bianco":
 				v += _extra_capo(m, i, id)
 		1:
 			v = _valore_fase(m, i, z[2], z[3] + (z[4] if z.size() > 4 else 0), z[5] if z.size() > 5 else 0, id)
+			if z.size() > 7 and int(z[7]) == 1:
+				var oo := m.opzioni(i, id)
+				v += valore_nave(m, i, int(Motore.CANTIERI[int(g.cantiere)].mer)) - float(oo.ff[z[5]][4]) * _val_moneta(S.era, g.monete)
 			# meglio usare per la meraviglia una carta che non serve a nessuno
 			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val")
 			# urgenza: tante fasi da fare e pochi turni rimasti
@@ -176,7 +207,10 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 			var turni: float = (3 - S.era) * int(S.get("turni", 6)) + (int(S.get("turni", 6)) + 1 - S.turno)
 			v += w("urg") * restano * 6.0 / maxf(turni, 1.0)
 		2:
-			v = 3.0 * _val_moneta(S.era, g.monete) - w("vendi")
+			if z[2] == 1:
+				v = valore_nave(m, i, 1) - w("vendi")
+			else:
+				v = 3.0 * _val_moneta(S.era, g.monete) - w("vendi")
 			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val")
 		4:
 			# una tessera di Babele: punti delle tessere costruite e il suo effetto
@@ -187,6 +221,8 @@ static func valuta(m: Motore, i: int, z: Array, liv := 3) -> float:
 			v -= _valore_carta_grezzo(m, i, id) * w("scarta_val") + 1.5
 		3:
 			v = _valore_costruzione(m, i, id, 0, 0, 0) + .3
+			if z.size() > 7 and int(z[7]) == 1:
+				v += valore_nave(m, i, m.flotta_di(Motore.C[id].col)) - (z[2] + z[3] + z[4]) * _val_moneta(S.era, g.monete)
 			# la costruzione gratuita conviene sulle carte care
 			v += (Motore.C[id].r.length() + Motore.C[id].m) * .35 - 1.0
 	# togliere la carta a chi riceve la mano (Era I e III si passa a sinistra)
@@ -377,6 +413,56 @@ static func _valore_fase(m: Motore, i: int, ps: int, pd: int, q := 0, carta := "
 			"pv_colore_carta": pass
 	return v + w("fase")
 
+## Armada: quanto vale far avanzare di uno spazio la flotta col
+static func valore_nave(m: Motore, i: int, col: int) -> float:
+	var S := m.S
+	var g: Dictionary = S.g[i]
+	var pos: int = int(g.navi[col])
+	if pos >= 6:
+		return -5.0
+	var era: int = int(S.era)
+	var resto: float = 3.0 - era + 1.0
+	match col:
+		0:
+			# forza navale: conta la posizione rispetto agli altri
+			var mia := m.forza_navale(i)
+			var gain: int = Motore.NAVALE_ROSSA[pos + 1] - Motore.NAVALE_ROSSA[pos]
+			var sopra := 0
+			for j in S.n:
+				if j != i and m.forza_navale(j) >= mia and m.forza_navale(j) < mia + gain + 1:
+					sopra += 1
+			return gain * .6 + sopra * (1.0 + era * .7) * .6
+		1:
+			var v: float = Motore.MONETE_GIALLA[pos + 1] * _val_moneta(era, g.monete)
+			v += Motore.TASSA_GIALLA[pos + 1] * (S.n - 1) * .25
+			v += (Motore.LIVELLO_GIALLA[pos + 1] - Motore.LIVELLO_GIALLA[pos]) * resto * .4
+			if pos + 1 == 6:
+				v += 1.5
+			return v
+		2:
+			return float(Motore.PUNTI_BLU[pos + 1] - Motore.PUNTI_BLU[pos]) + (1.0 if pos + 1 == 6 else 0.0)
+		3:
+			return 3.5 + Motore.ESPLORA_VERDE[pos + 1] * .5 if Motore.ESPLORA_VERDE[pos + 1] > 0 else .8
+	return 0.0
+## Armada: quanto vale un'isola
+static func valore_isola(m: Motore, i: int, id: String) -> float:
+	var v := 0.0
+	var era: int = int(m.S.era)
+	var resto: float = 3.0 - era + 1.0
+	for e in Motore.ISOLE[id].eff:
+		match e[0]:
+			"pv": v += float(e[1])
+			"scudi": v += _valore_scudi(m, i, int(e[1]))
+			"navale": v += float(e[1]) * 1.2
+			"prod": v += resto * w("res") * 1.2
+			"nave": v += valore_nave(m, i, int(e[1]))
+			"navi_diverse": v += 2.2 * float(e[1])
+			"pv_livello": v += float(m.livello(i)) * float(e[1]) + 1.0
+			"pv_isole": v += float(m.S.g[i].isole.size() + 1) * float(e[1])
+			"sci", "sci_frequente": v += 4.0
+			"pv_arcobaleno": v += 5.0
+			_: v += 1.5 * resto * .5
+	return v
 ## Babele: quanto conviene a me una tessera (rispetto agli altri)
 static func valore_tessera(m: Motore, i: int, t: int) -> float:
 	var g: Dictionary = m.S.g[i]
@@ -468,6 +554,10 @@ static func perche(m: Motore, i: int, z: Array) -> String:
 		return "Dagli scarti conviene prendere %s." % Motore.C[m.S.scarti[z[0]]].nome
 	if g.pend.k == "draft":
 		return "Conviene tenere %s." % Motore.C[g.capi_mano[z[0]]].nome
+	if g.pend.k == "isola":
+		return "Conviene scegliere %s." % Motore.ISOLE[g.isola_scelta[z[0]]].nome
+	if g.pend.k == "nave":
+		return "Conviene far avanzare la flotta %s." % Motore.NOMI_FLOTTE[z[0]]
 	if g.pend.k == "babele":
 		return "Conviene tenere la tessera %d: %s" % [g.tess_mano[z[0]], Motore.TESSERE[g.tess_mano[z[0]]]]
 	if g.pend.k == "mummia":
@@ -481,6 +571,10 @@ static func perche(m: Motore, i: int, z: Array) -> String:
 	var c: Dictionary = Motore.C[id]
 	if c.col == "bianco" and z[0] == 0:
 		return "Conviene reclutare %s: %s" % [c.nome, Motore.testo_carta(id)]
+	if z.size() > 7 and int(z[7]) == 1:
+		return "Conviene costruire %s e far avanzare la flotta." % c.nome
+	if z[0] == 2 and z[2] == 1:
+		return "Conviene scartare %s e far avanzare gratis la flotta gialla." % c.nome
 	if z[0] == 0 and z.size() > 6 and int(z[6]) == 1:
 		return "Conviene costruire %s e partecipare al Grande progetto." % c.nome
 	match z[0]:

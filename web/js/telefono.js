@@ -194,6 +194,8 @@ function paginaGioco() {
     else if (d.k === 'mummia') t = 'Abu Simbel: scegli il leader da mummificare';
     else if (d.k === 'debito') t = 'Devi pagare: monete o debiti?';
     else if (d.k === 'babele') t = 'Scegli la tessera della torre da tenere';
+    else if (d.k === 'nave') t = 'Armada: quale flotta avanza?';
+    else if (d.k === 'isola') t = 'Armada: scegli l\'isola da scoprire';
   }
   else {
     const aspetta = stato.g.filter((g) => g.attesa).map((g) => g.nome);
@@ -249,6 +251,19 @@ function corpoMano(c, mia, io, d) {
   const W = Math.min(620, window.innerWidth) - 16;
   const H = window.innerHeight;
   strisciaBabele(c, mia);
+  if (d && d.k === 'nave') {
+    const N = stato.g[mia.i].navi || [0, 0, 0, 0];
+    const us = mia.navi_usate || [];
+    const nomi = ['rossa', 'gialla', 'blu', 'verde'];
+    c.appendChild(el('div', { classe: 'nota', testo: 'Quale flotta fai avanzare di uno spazio, gratis?' }));
+    return el('div', { classe: 'azioni' }, [0, 1, 2, 3].map((k) => el('button', { classe: 'flotta f' + k, disabled: N[k] >= 6 || us.includes(k), testo: `Flotta ${nomi[k]} (${N[k]})`, tocca: () => invia(d, [k]) })));
+  }
+  if (d && d.k === 'isola') {
+    const IS = mia.isola_scelta || [];
+    c.appendChild(el('div', { classe: 'mano', style: 'grid-template-columns:repeat(2,1fr)' }, IS.map((id, k) => el('img', { classe: 'tessgrande' + (sel === k ? ' sel' : ''), src: `img/isole/${id}.webp`, tocca: () => { sel = k; disegna(); } }))));
+    if (sel >= 0 && sel < IS.length) c.appendChild(el('div', { classe: 'nota', testo: (TESTI.isole?.[IS[sel]] || [])[1] || '' }));
+    return el('div', { classe: 'azioni' }, [el('button', { classe: 'ok', disabled: sel < 0, testo: 'Scopri questa isola', tocca: () => invia(d, [sel]) })]);
+  }
   if (d && d.k === 'babele') {
     const T = mia.tess_mano || [];
     c.appendChild(el('div', { classe: 'mano', style: `grid-template-columns:repeat(${T.length},1fr)` }, T.map((t, k) => el('img', { classe: 'tessgrande' + (sel === k ? ' sel' : ''), src: `img/babele/t${t}.webp`, tocca: () => { sel = k; disegna(); } }))));
@@ -335,6 +350,16 @@ function corpoMano(c, mia, io, d) {
     }
     if (o.o) B.push(el('button', { classe: 'ok', testo: (TESTI.carte?.[M[sel]]?.[3] === 'nero') ? 'Costruisci gratis (Caligola)' : 'Costruisci gratis (Olimpia)', tocca: () => invia(d, [3, sel, 0, 0, 0]) }));
   }
+  const NF = { rosso: 'rossa', giallo: 'gialla', blu: 'blu', verde: 'verde' };
+  const colc = TESTI.carte?.[M[sel]]?.[3];
+  if (o.cn && o.cn.length) {
+    const p = o.cn[0];
+    B.push(el('button', { classe: 'ok', testo: `Costruisci e flotta ${NF[colc]}` + testoPaga(p, o.nm || 0, mia.i), tocca: () => invia(d, [0, sel, p[0], p[1], p[2], 0, 0, 1]) }));
+  }
+  if (o.on && o.on.length) {
+    const p = o.on[0];
+    B.push(el('button', { classe: 'ok', testo: `Gratis e flotta ${NF[colc]}` + testoPaga(p, o.onm || 0, mia.i), tocca: () => invia(d, [3, sel, p[0], p[1], p[2], 0, 0, 1]) }));
+  }
   if (o.cp && o.cp.length) {
     const p = o.cp[0];
     B.push(el('button', { classe: 'ok', testo: `Costruisci e partecipa al progetto` + testoPaga(p, o.cm || 0, mia.i), tocca: () => invia(d, [0, sel, p[0], p[1], p[2], 0, 1]) }));
@@ -348,8 +373,13 @@ function corpoMano(c, mia, io, d) {
     else if (FF.length > 1) et = `Fase ${ff[0] + 1}`;
     const b = el('button', { testo: et + testoPaga(p, 0, mia.i), tocca: () => invia(d, [1, sel, p[0], p[1], p[2] || 0, q]) });
     if (FF.length > 1) B.push(b); else riga.push(b);
+    if (ff[3] && ff[3].length) {
+      const pn = ff[3][0];
+      B.push(el('button', { testo: `${FF.length > 1 ? 'Fase ' + (ff[0] + 1) : 'Fase'} e flotta` + testoPaga(pn, ff[4] || 0, mia.i), tocca: () => invia(d, [1, sel, pn[0], pn[1], pn[2], q, 0, 1]) }));
+    }
   });
   riga.push(el('button', { testo: 'Vendi: +3', tocca: () => invia(d, [2, sel, 0, 0, 0]) }));
+  if ((stato.esp || []).includes('armada') && (stato.g[mia.i].navi || [0, 0, 0, 0])[1] < 6 && d.k !== 'capo') B.push(el('button', { testo: 'Scarta: flotta gialla avanza', tocca: () => invia(d, [2, sel, 1]) }));
   if ((mia.tessere || []).length && d.k !== 'capo') riga.push(el('button', { testo: 'Tessera', tocca: () => { tessK = sel; disegna(); } }));
   B.push(el('div', { classe: 'riga' }, riga));
   return el('div', { classe: 'azioni' }, B);
@@ -359,6 +389,13 @@ function corpoMano(c, mia, io, d) {
 function citta(c, j, alt) {
   const g = stato.g[j];
   c.appendChild(el('img', { classe: 'plancia', src: `img/meraviglie/${g.mer}_${g.lato ? 'b' : 'a'}.webp`, alt: TESTI.mer?.[g.mer] || '' }));
+  if ((stato.esp || []).includes('armada')) {
+    const X = [9, 35, 60, 85.5], Y = [89, 76, 62, 48, 34.5, 20.5, 7];
+    const navi = (g.navi || [0, 0, 0, 0]).map((p, k) => el('span', { classe: 'nave f' + k, style: `left:${X[k]}%;top:${Y[Math.min(p, 6)]}%` }));
+    const isole = (g.isole || []).map((id) => el('img', { classe: 'isoletta', src: `img/isole/${id}.webp`, tocca: () => avviso(((TESTI.isole || {})[id] || []).join(': ')) }));
+    c.appendChild(el('div', { classe: 'armada' }, [el('div', { classe: 'cantiere' }, [el('img', { src: `img/cantieri/${g.cantiere || 0}.webp` }), ...navi]),
+      el('div', { classe: 'piccola' }, [document.createTextNode(`Forza navale ${g.forza_navale || 0}, livello commerciale ${g.livello || 0}`), el('div', {}, isole)])]));
+  }
   const fasi = el('div', { classe: 'prod' }, [document.createTextNode(`Fasi costruite: ${g.fasi}   `)]);
   for (const f of g.prod || []) {
     const s = el('span', { classe: f[0].length > 1 ? 'scelta' : '' }, [...f[0]].map((r) => icona(r)));
@@ -401,6 +438,7 @@ function paginaFine(mia) {
   if ((stato.esp || []).includes('cities')) righe.push(['Città', 'nero']);
   if ((stato.esp || []).includes('leaders')) righe.push(['Leader', 'bianco']);
   if ((stato.esp || []).includes('torre') || (stato.esp || []).includes('progetti')) righe.push(['Babele', 'babel']);
+  if ((stato.esp || []).includes('armada')) righe.push(['Armada', 'armada']);
   righe.push(['Totale', 'tot']);
   const t = el('table', {});
   t.appendChild(el('tr', {}, [el('th', { testo: '' }), ...cl.map((i) => el('th', { testo: stato.g[i].nome.slice(0, 8) }))]));

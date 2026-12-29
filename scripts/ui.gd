@@ -55,6 +55,10 @@ static func tessera(n: int) -> Texture2D:
 	return img("babele/t%d.webp" % n)
 static func progetto(id: String) -> Texture2D:
 	return img("babele/%s.webp" % id)
+static func cantiere(k: int) -> Texture2D:
+	return img("cantieri/%d.webp" % k)
+static func isola(id: String) -> Texture2D:
+	return img("isole/%s.webp" % id)
 static func icona(n: String) -> Texture2D:
 	return img("icone/%s.png" % n)
 

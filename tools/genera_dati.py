@@ -6,6 +6,7 @@ import dati_base as D
 import dati_leaders
 import dati_wonderpack
 import dati_cities
+import dati_armada
 import re
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 carte = {}

@@ -54,6 +54,55 @@ const PROGETTI := {
 	"archi_trionfali": {"nome": "Archi trionfali", "era": 3, "col": "blu", "m": 5, "r": "", "pen": ["vittorie"], "prem": ["scudi", 2]},
 	"trabucco": {"nome": "Trabucco gigante", "era": 3, "col": "rosso", "m": 5, "r": "W", "pen": ["monete"], "prem": ["vittoria", 5]}}
 const PUNTI_TESSERE := [0, 2, 5, 10]
+## Armada: i colori delle flotte (rossa, gialla, blu, verde) e gli 8 cantieri navali:
+## per ogni flotta il costo dei 6 spazi (lettere = risorse, cifre = monete); "mer" è la flotta della meraviglia
+const FLOTTE := ["rosso", "giallo", "blu", "verde"]
+const NOMI_FLOTTE := ["rossa", "gialla", "blu", "verde"]
+const CANTIERI := [
+	{"mer": 3, "c": [["O", "G", "WS", "WL", "CO", "PL"], ["S", "L", "CO", "SP", "WS", "GP"], ["C", "P", "SC", "CG", "OW", "GL"], ["W", "2", "WO", "3", "SC", "4"]]},
+	{"mer": 3, "c": [["C", "G", "SO", "WG", "WC", "PL"], ["O", "L", "WC", "SP", "SO", "GL"], ["S", "P", "WO", "CL", "CS", "PG"], ["W", "2", "CS", "3", "WO", "4"]]},
+	{"mer": 2, "c": [["S", "G", "WO", "CL", "CS", "PG"], ["W", "P", "CS", "OG", "WO", "GL"], ["O", "L", "WC", "WP", "SO", "PL"], ["C", "2", "SO", "3", "WC", "4"]]},
+	{"mer": 1, "c": [["O", "L", "CW", "WP", "SO", "GP"], ["C", "G", "SO", "OG", "WC", "LP"], ["W", "P", "CO", "SL", "WS", "GL"], ["S", "2", "WS", "3", "CO", "4"]]},
+	{"mer": 0, "c": [["W", "P", "CS", "SG", "WO", "GL"], ["S", "L", "WO", "CP", "CS", "PG"], ["C", "G", "SO", "OL", "WC", "PL"], ["O", "2", "WC", "3", "SO", "4"]]},
+	{"mer": 0, "c": [["S", "P", "CS", "CL", "WO", "GL"], ["O", "G", "WO", "OP", "CS", "PG"], ["W", "L", "CO", "SG", "WS", "PL"], ["C", "2", "WS", "3", "CO", "4"]]},
+	{"mer": 2, "c": [["C", "L", "WO", "WG", "CS", "GP"], ["O", "G", "CS", "CP", "WO", "PL"], ["W", "P", "SO", "OL", "WC", "GL"], ["S", "2", "WC", "3", "SO", "4"]]},
+	{"mer": 1, "c": [["W", "P", "CO", "OG", "WS", "PL"], ["C", "G", "WS", "SL", "CO", "GP"], ["O", "L", "WO", "WP", "SC", "GL"], ["S", "2", "SC", "3", "WO", "4"]]}]
+const NAVALE_ROSSA := [0, 1, 2, 3, 4, 5, 8]
+const MONETE_GIALLA := [0, 0, 3, 4, 5, 6, 0]
+const TASSA_GIALLA := [0, 0, 1, 0, 2, 0, 4]
+const LIVELLO_GIALLA := [0, 1, 1, 2, 2, 3, 4]
+const PUNTI_BLU := [0, 1, 2, 4, 6, 8, 10]
+const ESPLORA_VERDE := [0, 0, 1, 0, 2, 0, 3]
+const NAVALE_VITTORIA := [[0, 0, 0], [3, 1, 0], [5, 3, 0], [7, 5, 3]]
+## Armada: le 27 isole
+const ISOLE := {
+	"abitata": {"nome": "Isola abitata", "liv": 1, "eff": [["pv", 3]]},
+	"topazio": {"nome": "Isola di topazio", "liv": 1, "eff": [["nave", 2]]},
+	"ambra": {"nome": "Isola d'ambra", "liv": 1, "eff": [["nave", 1]]},
+	"nebbie": {"nome": "Isola delle nebbie", "liv": 1, "eff": [["immune"]]},
+	"vergine": {"nome": "Isola vergine", "liv": 1, "eff": [["prod", "S/C", "no"]]},
+	"selvaggia": {"nome": "Isola selvaggia", "liv": 1, "eff": [["prod", "W/O", "no"]]},
+	"bronzo": {"nome": "Isola di bronzo", "liv": 1, "eff": [["scudi", 1]]},
+	"perduta": {"nome": "Isola perduta", "liv": 1, "eff": [["mer_libera"]]},
+	"vento": {"nome": "Isola del vento", "liv": 1, "eff": [["navale", 1]]},
+	"spumeggiante": {"nome": "Porto spumeggiante", "liv": 2, "eff": [["navi_diverse", 2]]},
+	"porto_pirati": {"nome": "Porto dei pirati", "liv": 2, "eff": [["pirati", 1], ["pv", 3]]},
+	"abbandonato": {"nome": "Porto abbandonato", "liv": 2, "eff": [["prod", "P/G/L", "no"]]},
+	"antico": {"nome": "Porto antico", "liv": 2, "eff": [["sconto_navale"]]},
+	"ferro": {"nome": "Porto di ferro", "liv": 2, "eff": [["scudi", 2]]},
+	"dimenticato": {"nome": "Porto dimenticato", "liv": 2, "eff": [["fuga_navale"]]},
+	"ventoso": {"nome": "Porto ventoso", "liv": 2, "eff": [["navale", 2]]},
+	"statue": {"nome": "Porto delle statue", "liv": 2, "eff": [["pv", 5]]},
+	"meraviglioso": {"nome": "Porto meraviglioso", "liv": 2, "eff": [["moneta_navale", 1]]},
+	"lussuoso": {"nome": "Arcipelago lussuoso", "liv": 3, "eff": [["pv_livello", 2]]},
+	"tempeste": {"nome": "Arcipelago delle tempeste", "liv": 3, "eff": [["navi_diverse", 3]]},
+	"alisei": {"nome": "Arcipelago degli alisei", "liv": 3, "eff": [["navale", 3]]},
+	"scarlatto": {"nome": "Arcipelago scarlatto", "liv": 3, "eff": [["scudi", 3]]},
+	"sovrano": {"nome": "Arcipelago sovrano", "liv": 3, "eff": [["pv", 7]]},
+	"oro": {"nome": "Arcipelago d'oro", "liv": 3, "eff": [["sci", "jolly"]]},
+	"smeraldo": {"nome": "Arcipelago di smeraldo", "liv": 3, "eff": [["sci_frequente"]]},
+	"arcobaleno": {"nome": "Arcipelago arcobaleno", "liv": 3, "eff": [["pv_arcobaleno"]]},
+	"riparato": {"nome": "Arcipelago riparato", "liv": 3, "eff": [["pv_isole", 2]]}}
 const SCI := ["co", "in", "ta"]
 const NOMI_SCI := {"co": "compasso", "in": "ingranaggio", "ta": "tavoletta", "jolly": "simbolo a scelta"}
 
@@ -112,7 +161,8 @@ func nuova(gg: Array, opz := {}) -> void:
 		var g := {"nome": str(p.get("nome", "Giocatore")), "uid": str(p.get("uid", "")), "ia": bool(p.get("ia", false)), "liv": int(p.get("liv", 2)),
 			"col": int(p.get("col", i)), "volto": int(p.get("volto", i)), "mer": M[i], "lato": lato, "fasi": 0, "carte": [], "monete": 3,
 			"mil": [], "mano": [], "scelta": null, "pend": null, "gratis_era": -1, "ultima": null, "pagato": [0, 0], "capi": [], "capi_mano": [], "fatte": [], "mummie": [], "debiti": 0, "diplo": 0, "deve": 0, "semi": 0,
-			"tessere": [], "tess_mano": [], "tess_fatte": 0, "part": 0, "jolly": 0, "gratis_ed": 0, "gratis_fase": 0, "scudi_extra": 0, "premi": [], "penalita": 0}
+			"tessere": [], "tess_mano": [], "tess_fatte": 0, "part": 0, "jolly": 0, "gratis_ed": 0, "gratis_fase": 0, "scudi_extra": 0, "premi": [], "penalita": 0,
+			"navi": [0, 0, 0, 0], "cantiere": 0, "isole": [], "navale": [], "vuole_nave": 0, "navi_div": 0, "navi_usate": []}
 		if esp.has("leaders"):
 			g.monete = 6
 		g.monete += int(MER[g.mer].get("extra", 0))
@@ -120,6 +170,20 @@ func nuova(gg: Array, opz := {}) -> void:
 	S.mazzi = opz.get("mazzi", {})
 	_log("Comincia la partita: %s." % ", ".join(S.g.map(func(g): return "%s con %s (%s)" % [g.nome, MER[g.mer].nome, "lato A" if g.lato == 0 else "lato B"])))
 	S.torre = []
+	if esp.has("armada"):
+		var cant := range(CANTIERI.size())
+		cant.shuffle()
+		for i in n:
+			S.g[i].cantiere = cant[i % cant.size()]
+		S.isole_mazzo = {}
+		for liv in [1, 2, 3]:
+			var L2 := ISOLE.keys().filter(func(x): return int(ISOLE[x].liv) == liv)
+			L2.shuffle()
+			S.isole_mazzo[str(liv)] = L2
+		S.esplora = []
+		S.tasse = []
+		S.pirati = []
+		S.incursioni = []
 	if esp.has("torre"):
 		# Babele: tre tessere a testa; se ne tiene una e si passano le altre a sinistra
 		var T := range(1, 25)
@@ -162,6 +226,7 @@ static func mazzo_era(era: int, n: int, S_esp: Array = []) -> Array:
 	var L := []
 	var gilde := []
 	var nere := []
+	var armada := []
 	for id in C:
 		var c: Dictionary = C[id]
 		if c.era != era or not (c.esp == "base" or S_esp.has(c.esp)):
@@ -172,6 +237,9 @@ static func mazzo_era(era: int, n: int, S_esp: Array = []) -> Array:
 		if c.col == "nero":
 			nere.append(id)
 			continue
+		if c.esp == "armada":
+			armada.append(id)
+			continue
 		for m in c.gioc:
 			if int(m) <= n:
 				L.append(id)
@@ -181,6 +249,9 @@ static func mazzo_era(era: int, n: int, S_esp: Array = []) -> Array:
 	# Cities: tante carte nere quanti i giocatori (una carta in più a testa)
 	nere.shuffle()
 	L += nere.slice(0, n)
+	# Armada: una carta Armada in più a testa
+	armada.shuffle()
+	L += armada.slice(0, n)
 	return L
 
 func _inizia_era() -> void:
@@ -237,6 +308,54 @@ func tessere_attive() -> Array:
 func torre(n: int) -> bool:
 	return S.get("torre", []).size() > 0 and tessere_attive().has(n)
 
+# ---------------------------------------------------------------- Armada
+## Il costo del prossimo spazio della flotta col: ["risorse", monete], o [] se è in fondo
+func costo_navale(i: int, col: int) -> Array:
+	var g: Dictionary = S.g[i]
+	var pos: int = int(g.navi[col])
+	if pos >= 6:
+		return []
+	var c: String = CANTIERI[int(g.cantiere)].c[col][pos]
+	if c.is_valid_int():
+		return ["", int(c)]
+	if ha_eff(g, "sconto_navale"):
+		c = c.substr(1)
+	return [c, 0]
+func flotta_di(col: String) -> int:
+	return FLOTTE.find(col)
+func livello(i: int) -> int:
+	return LIVELLO_GIALLA[int(S.g[i].navi[1])] if S.g[i].has("navi") else 0
+func forza_navale(i: int) -> int:
+	var g: Dictionary = S.g[i]
+	var n: int = NAVALE_ROSSA[int(g.navi[0])] + (2 if int(g.navi[1]) >= 6 else 0) + (1 if int(g.navi[2]) >= 6 else 0)
+	for e in effetti(g):
+		if e[0] == "navale":
+			n += int(e[1])
+	return n
+## Una flotta avanza di uno spazio: monete e tasse (gialla), esplorazione (verde)
+func muovi_nave(i: int, col: int) -> void:
+	var g: Dictionary = S.g[i]
+	if int(g.navi[col]) >= 6:
+		return
+	g.navi[col] = int(g.navi[col]) + 1
+	var pos: int = int(g.navi[col])
+	_log("%s fa avanzare la flotta %s (spazio %d)." % [g.nome, NOMI_FLOTTE[col], pos])
+	if col == 1:
+		if MONETE_GIALLA[pos] > 0:
+			_banca(i, MONETE_GIALLA[pos])
+		if TASSA_GIALLA[pos] > 0:
+			S.tasse.append([i, TASSA_GIALLA[pos]])
+	elif col == 3 and ESPLORA_VERDE[pos] > 0:
+		S.esplora.append([i, ESPLORA_VERDE[pos]])
+	var mn := somma_eff(g, "moneta_navale")
+	if mn > 0:
+		_banca(i, mn)
+func prendi_isola(i: int, id: String) -> void:
+	var g: Dictionary = S.g[i]
+	g.isole.append(id)
+	_log("%s scopre %s." % [g.nome, ISOLE[id].nome])
+	_immediati(i, ISOLE[id].eff)
+
 # ---------------------------------------------------------------- vicini, produzione, prezzi
 func sx(i: int) -> int:
 	return (i + 1) % S.n
@@ -292,6 +411,8 @@ func effetti(g: Dictionary) -> Array:
 	var E := []
 	for id in g.carte:
 		E += C[id].eff
+	for id in g.get("isole", []):
+		E += ISOLE[id].eff
 	if g.get("senza_base", false):
 		return E + eff_fasi(g)
 	return E + eff_fasi(g) + MER[g.mer].get("base", [[], []])[g.lato]
@@ -327,6 +448,10 @@ func fonti(g: Dictionary) -> Array:
 				if t20 and c.col == "marrone" and np == 1 and e[1].length() == 1:
 					for x in 5:
 						F.append([e[1], vend])
+	for id in g.get("isole", []):
+		for e in ISOLE[id].eff:
+			if e[0] == "prod":
+				F.append([e[1].replace("/", ""), false])
 	for t in [[17, "WS"], [18, "OC"], [21, "GLP"]]:
 		if torre(t[0]):
 			F.append([t[1], false])
@@ -405,9 +530,19 @@ func pagamenti(i: int, costo: String, sconto := false) -> Array:
 				src.append([f[0], z[0]])
 	if ha_eff(g, "banca"):
 		src.append(["WSCOGLP", 3])
+	# Armada: emporio lontano (si paga 1 moneta, qui alla banca)
+	var lontani := 0
+	for e in effetti(g):
+		if e[0] == "emporio_lontano":
+			lontani += int(e[2])
+			var t: int = dx(dx(i)) if e[1] == "dx" else sx(sx(i))
+			if t != i:
+				for f in fonti(S.g[t]):
+					if f[1]:
+						src.append([f[0], 4])
 	var pr := {}
 	for r in RISORSE:
-		pr[r] = [0, prezzo(i, "sx", r), prezzo(i, "dx", r), 1]
+		pr[r] = [0, prezzo(i, "sx", r), prezzo(i, "dx", r), 1, 1]
 	var ris := {}
 	for cv in varianti:
 		var unita := []
@@ -418,7 +553,7 @@ func pagamenti(i: int, costo: String, sconto := false) -> Array:
 		var usate := []
 		usate.resize(src.size())
 		usate.fill(false)
-		var stato := {"min": 1 << 30, "passi": 0}
+		var stato := {"min": 1 << 30, "passi": 0, "far": 0, "farmax": lontani}
 		_cerca(unita, 0, src, usate, pr, [0, 0, 0], ris, stato)
 	var L := []
 	var molo_s := ha_eff(g, "molo", "sx")
@@ -468,15 +603,22 @@ func _cerca(u: Array, k: int, src: Array, usate: Array, pr: Dictionary, p: Array
 		if provate.has(chiave):
 			continue
 		provate[chiave] = true
-		usate[j] = true
 		var chi: int = src[j][1]
+		if chi == 4:
+			if int(st.far) >= int(st.farmax):
+				continue
+			st.far = int(st.far) + 1
+		usate[j] = true
 		var c: int = pr[r][chi]
+		var dove: int = mini(chi, 3) - 1
 		if chi > 0:
-			p[chi - 1] += c
+			p[dove] += c
 		_cerca(u, k + 1, src, usate, pr, p, ris, st)
 		if chi > 0:
-			p[chi - 1] -= c
+			p[dove] -= c
 		usate[j] = false
+		if chi == 4:
+			st.far = int(st.far) - 1
 
 static func stesso_nome(a: String, b: String) -> bool:
 	return C[a].en == C[b].en
@@ -562,6 +704,28 @@ func opzioni(i: int, id: String) -> Dictionary:
 					P2 = P2.map(func(p): return [p[0] + o.c[0][0], p[1] + o.c[0][1], p[2] + o.c[0][2]])
 				o.cp = P2.filter(func(p): return p[0] + p[1] + p[2] + mm <= g.monete)
 				o.cm = mm
+		# Armada: costruzione navale della flotta del colore della carta
+		o.cn = []
+		o.on = []
+		var fl := flotta_di(c.col)
+		if S.get("esp", []).has("armada") and fl >= 0:
+			var cn := costo_navale(i, fl)
+			if not cn.is_empty():
+				var serve2: bool = o.gratis == "" and not (c.col == "rosso" and torre(2)) and not (c.col == "blu" and torre(8))
+				var base_r: String = c.r if serve2 else ""
+				var base_p: Array = [0, 0, 0] if serve2 or o.c.is_empty() else o.c[0]
+				if (c.col == "blu" and torre(8)) and o.c.size() > 0:
+					base_p = o.c[0]
+				var mn: int = int(o.m) + int(cn[1])
+				if mn <= g.monete and (serve2 or o.c.size() > 0):
+					var P3: Array = pagamenti(i, base_r + cn[0], serve2 and ha_eff(g, "sconto", c.col))
+					P3 = P3.map(func(p): return [p[0] + base_p[0], p[1] + base_p[1], p[2] + base_p[2]])
+					o.cn = P3.filter(func(p): return p[0] + p[1] + p[2] + mn <= g.monete)
+					o.nm = mn
+				# costruzione gratuita (Olimpia, gettoni): si paga solo il costo navale
+				if o.o and int(cn[1]) <= g.monete:
+					o.on = pagamenti(i, cn[0]).filter(func(p): return p[0] + p[1] + p[2] + int(cn[1]) <= g.monete)
+					o.onm = int(cn[1])
 	o.ff = []
 	var senza_r := ha_eff(g, "fasi_senza_risorse") or torre(15) or int(g.get("gratis_fase", 0)) > 0
 	for fp in fasi_possibili(i):
@@ -569,7 +733,19 @@ func opzioni(i: int, id: String) -> Dictionary:
 		var P := [[0, 0, 0]] if senza_r else pagamenti(i, fp.r, ha_eff(g, "sconto", "fasi"))
 		P = P.filter(func(p): return p[0] + p[1] + p[2] + fm <= g.monete)
 		if not P.is_empty():
-			o.ff.append([fp.slot, P, fp.get("copia", [])])
+			# Armada: la fase può portare con sé la costruzione navale della flotta della meraviglia
+			var PN := []
+			var nmm := 0
+			if S.get("esp", []).has("armada"):
+				var fl2: int = int(CANTIERI[int(g.cantiere)].mer)
+				var cn2 := costo_navale(i, fl2)
+				if ha_eff(g, "mer_libera"):
+					PN = P
+				elif not cn2.is_empty():
+					nmm = int(cn2[1])
+					var rr2: String = cn2[0] if senza_r else fp.r + cn2[0]
+					PN = pagamenti(i, rr2, not senza_r and ha_eff(g, "sconto", "fasi")).filter(func(p): return p[0] + p[1] + p[2] + fm + nmm <= g.monete)
+			o.ff.append([fp.slot, P, fp.get("copia", []), PN, nmm])
 	if not o.ff.is_empty():
 		o.f = o.ff[0][1]
 	return o
@@ -604,9 +780,17 @@ func rispondi(i: int, sc: Array) -> bool:
 		var fq := 0
 		var pag := [int(sc[2]) if sc.size() > 2 else 0, int(sc[3]) if sc.size() > 3 else 0, int(sc[4]) if sc.size() > 4 else 0]
 		var part := false
+		var nav := -1
+		var nm := 0
+		var vuole_nav: bool = sc.size() > 7 and int(sc[7]) == 1
 		match tipo:
 			0:
-				if sc.size() > 6 and int(sc[6]) == 1 and o.get("cp", []).size() > 0:
+				if vuole_nav and o.get("cn", []).size() > 0:
+					nav = flotta_di(C[id].col)
+					nm = int(o.nm) - int(o.m)
+					if not o.cn.has(pag):
+						pag = o.cn[0]
+				elif sc.size() > 6 and int(sc[6]) == 1 and o.get("cp", []).size() > 0:
 					part = true
 					if not o.cp.has(pag):
 						pag = o.cp[0]
@@ -618,15 +802,27 @@ func rispondi(i: int, sc: Array) -> bool:
 				if o.ff.is_empty():
 					return false
 				var q: int = clampi(int(sc[5]) if sc.size() > 5 else 0, 0, o.ff.size() - 1)
-				if not o.ff[q][1].has(pag):
+				if vuole_nav and o.ff[q].size() > 3 and not (o.ff[q][3] as Array).is_empty():
+					nav = int(CANTIERI[int(g.cantiere)].mer)
+					nm = int(o.ff[q][4])
+					if not o.ff[q][3].has(pag):
+						pag = o.ff[q][3][0]
+				elif not o.ff[q][1].has(pag):
 					pag = o.ff[q][1][0]
 				fq = q
 			2:
+				# Armada: invece delle 3 monete la flotta gialla avanza gratis
+				if sc.size() > 2 and int(sc[2]) == 1 and S.get("esp", []).has("armada") and int(g.navi[1]) < 6:
+					nav = 9
 				pag = [0, 0, 0]
 			3:
 				if not o.o:
 					return false
 				pag = [0, 0, 0]
+				if vuole_nav and o.get("on", []).size() > 0:
+					nav = flotta_di(C[id].col)
+					nm = int(o.onm)
+					pag = o.on[0] if not o.on.has([int(sc[2]) if sc.size() > 2 else 0, int(sc[3]) if sc.size() > 3 else 0, int(sc[4]) if sc.size() > 4 else 0]) else [int(sc[2]), int(sc[3]), int(sc[4])]
 			4:
 				# Babele: si scarta la carta per costruire una tessera della torre
 				if g.tessere.is_empty() or d.k == "capo":
@@ -635,7 +831,7 @@ func rispondi(i: int, sc: Array) -> bool:
 				fq = clampi(int(sc[2]) if sc.size() > 2 else 0, 0, g.tessere.size() - 1)
 			_:
 				return false
-		g.scelta = {"t": tipo, "k": sc[1], "id": id, "pag": pag, "m": o.m, "gratis": o.gratis, "capo": d.k == "capo", "fq": fq, "part": part, "cm": int(o.get("cm", 0))}
+		g.scelta = {"t": tipo, "k": sc[1], "id": id, "pag": pag, "m": o.m, "gratis": o.gratis, "capo": d.k == "capo", "fq": fq, "part": part, "cm": int(o.get("cm", 0)), "nav": nav, "nm": nm}
 		g.pend = null
 		if d.k == "settima":
 			_risolvi([i])
@@ -680,6 +876,39 @@ func rispondi(i: int, sc: Array) -> bool:
 		else:
 			_log("%s non prende nulla dagli scarti." % g.nome)
 		g.pend = null
+		S.ev += 1
+		_avanza()
+		return true
+	if d.k == "isola":
+		var cand: Array = g.get("isola_scelta", [])
+		var k: int = int(sc[0]) if sc.size() > 0 else 0
+		if k < 0 or k >= cand.size():
+			return false
+		var id: String = cand[k]
+		var liv: int = int(ISOLE[id].liv)
+		for x in cand:
+			if x != id:
+				S.isole_mazzo[str(liv)].append(x)
+		S.isole_mazzo[str(liv)].shuffle()
+		g.isola_scelta = []
+		g.pend = null
+		prendi_isola(i, id)
+		S.ev += 1
+		_avanza()
+		return true
+	if d.k == "nave":
+		var col: int = int(sc[0]) if sc.size() > 0 else -1
+		if col < 0 or col > 3 or int(g.navi[col]) >= 6 or g.get("navi_usate", []).has(col):
+			return false
+		g.pend = null
+		if int(g.get("navi_div", 0)) > 0:
+			g.navi_div = int(g.navi_div) - 1
+			g.navi_usate.append(col)
+			if int(g.navi_div) == 0:
+				g.navi_usate = []
+		else:
+			g.vuole_nave = int(g.vuole_nave) - 1
+		muovi_nave(i, col)
 		S.ev += 1
 		_avanza()
 		return true
@@ -760,7 +989,10 @@ func _risolvi(L: Array) -> void:
 		var pd: int = s.pag[1]
 		var pb: int = s.pag[2]
 		g.pagato = [ps, pd]
+		g.monete -= int(s.get("nm", 0))
 		match s.t:
+			3:
+				g.monete -= ps + pd + pb
 			0:
 				g.monete -= ps + pd + pb + (int(s.cm) if s.get("part", false) else int(s.m))
 			1:
@@ -862,8 +1094,19 @@ func _risolvi(L: Array) -> void:
 			2:
 				if C[id].col != "bianco":
 					S.scarti.append(id)
-				_banca(i, 3)
+				if int(s.get("nav", -1)) == 9:
+					_log("%s scarta una carta e fa avanzare gratis la flotta gialla." % g.nome)
+					muovi_nave(i, 1)
+				else:
+					_banca(i, 3)
 				_log("%s vende %s per 3 monete." % [g.nome, "un leader" if C[id].col == "bianco" else "una carta"])
+		# Armada: costruzione navale
+		var nv: int = int(s.get("nav", -1))
+		if nv >= 0 and nv < 4:
+			if a[2] == 1 and ha_eff(g, "mer_libera"):
+				g.vuole_nave = int(g.get("vuole_nave", 0)) + 1
+			else:
+				muovi_nave(i, nv)
 		g.ultima = {"t": a[2], "id": id}
 		g.scelta = null
 	# effetti immediati dopo le costruzioni di tutti (le monete contano le carte appena costruite)
@@ -923,6 +1166,25 @@ func _immediati(i: int, E: Array) -> void:
 				g["vuole_scarti"] = true
 			"recluta":
 				g["vuole_recluta"] = true
+			"nave_libera":
+				if S.get("esp", []).has("armada"):
+					g.vuole_nave = int(g.get("vuole_nave", 0)) + 1
+			"navi_diverse":
+				if S.get("esp", []).has("armada"):
+					g.navi_div = int(e[1])
+					g.navi_usate = []
+			"nave":
+				muovi_nave(i, int(e[1]))
+			"pirati":
+				S.pirati.append([i, int(e[1])])
+			"isola":
+				var mz: Array = S.get("isole_mazzo", {}).get(str(int(e[1])), [])
+				if mz.size() > 0:
+					prendi_isola(i, mz.pop_back())
+			"incursione":
+				var t: int = dx(dx(i)) if e[1] == "dx" else sx(sx(i))
+				S.incursioni.append([i, t])
+				_log("%s prepara un'incursione contro %s." % [g.nome, S.g[t].nome])
 			"monete_vicini":
 				_banca(sx(i), int(e[1]))
 				_banca(dx(i), int(e[1]))
@@ -973,6 +1235,8 @@ func conta(i: int, cosa: String, chi: Array) -> int:
 ## poi si passano le mani, si comincia il turno dopo i leader, o finisce l'era.
 func _avanza() -> void:
 	if S.g.any(func(g): return g.pend != null):
+		return
+	if S.get("esp", []).has("armada") and _armada_fine_turno():
 		return
 	var dopo_capi: bool = S.get("momento", "turno") == "capi"
 	var fine_era: bool = not dopo_capi and S.g.all(func(g): return g.mano.size() <= 1)
@@ -1037,6 +1301,64 @@ func _avanza() -> void:
 	else:
 		_passa_mani()
 
+## Armada, a fine turno: esplorazioni, flotte da far avanzare, tasse e pirati. true se aspetta una scelta.
+func _armada_fine_turno() -> bool:
+	# esplorazioni: chi esplora da solo un livello pesca 4 isole; in più si dividono le isole di quel livello
+	var E: Array = S.get("esplora", [])
+	if not E.is_empty():
+		S.esplora = []
+		for liv in [1, 2, 3]:
+			var chi := E.filter(func(x): return int(x[1]) == liv).map(func(x): return int(x[0]))
+			if chi.is_empty():
+				continue
+			var mz: Array = S.isole_mazzo[str(liv)]
+			mz.shuffle()
+			var quante: int = 4 if chi.size() == 1 else mz.size() / chi.size()
+			for j in chi:
+				var cand := []
+				for q in mini(quante, mz.size()):
+					cand.append(mz.pop_back())
+				if cand.is_empty():
+					continue
+				S.g[j].isola_scelta = cand
+				S.g[j].pend = _decisione(j, "isola")
+		if S.g.any(func(g): return g.pend != null):
+			S.fase = "isola"
+			S.ev += 1
+			return true
+	for i in S.n:
+		var g: Dictionary = S.g[i]
+		if int(g.get("vuole_nave", 0)) > 0 or int(g.get("navi_div", 0)) > 0:
+			if range(4).any(func(c): return int(g.navi[c]) < 6 and not g.get("navi_usate", []).has(c)):
+				S.fase = "nave"
+				g.pend = _decisione(i, "nave")
+				S.ev += 1
+				return true
+			g.vuole_nave = 0
+			g.navi_div = 0
+	# tasse (vale la più alta del turno) e pirati: le perdite diventano monete da pagare
+	var T: Array = S.get("tasse", [])
+	if not T.is_empty():
+		T.sort_custom(func(a, b): return a[1] > b[1])
+		var chi: int = T[0][0]
+		var tassa: int = T[0][1]
+		for j in S.n:
+			if j != chi and not ha_eff(S.g[j], "immune"):
+				var dov: int = maxi(0, tassa - livello(j))
+				if dov > 0:
+					S.g[j].deve = int(S.g[j].get("deve", 0)) + dov
+		_log("Tassa di %s: chi ha un livello commerciale più basso di %d paga la differenza." % [S.g[chi].nome, tassa])
+		S.tasse = []
+	for z in S.get("pirati", []):
+		for j in S.n:
+			if j != z[0] and not ha_eff(S.g[j], "immune"):
+				var dov2: int = livello(j) * int(z[1])
+				if dov2 > 0:
+					S.g[j].deve = int(S.g[j].get("deve", 0)) + dov2
+		_log("I pirati di %s: gli altri perdono una moneta per ogni livello commerciale." % S.g[z[0]].nome)
+	S.pirati = []
+	return false
+
 func _passa_mani() -> void:
 	var n: int = S.n
 	var mani: Array = S.g.map(func(g): return g.mano)
@@ -1086,6 +1408,29 @@ func _chiudi_era() -> void:
 		else:
 			t.append("%s batte %s (%d a %d)" % [S.g[e[0]].nome, S.g[e[1]].nome, e[2], e[3]])
 	_log("Conflitti dell'Era %s: %s." % [["", "I", "II", "III"][S.era], "; ".join(t)])
+	# Armada: incursioni (conflitto terrestre con il vicino del vicino), poi i conflitti navali
+	if S.get("esp", []).has("armada"):
+		var fatte := esiti.map(func(e): return [mini(e[0], e[1]), maxi(e[0], e[1])])
+		for z in S.get("incursioni", []):
+			var i: int = z[0]
+			var j: int = z[1]
+			var cop := [mini(i, j), maxi(i, j)]
+			if i == j or fatte.has(cop):
+				continue
+			fatte.append(cop)
+			var a := scudi(i)
+			var b := scudi(j)
+			if a > b:
+				_vince(i, j)
+				esiti.append([i, j, a, b])
+			elif b > a:
+				_vince(j, i)
+				esiti.append([j, i, b, a])
+			else:
+				esiti.append([i, j, a, b, true])
+			_log("Incursione di %s contro %s: %d a %d." % [S.g[i].nome, S.g[j].nome, a, b])
+		S.incursioni = []
+		_conflitti_navali()
 	S.storia.append({"era": S.era, "guerra": esiti})
 	_chiudi_progetto()
 	if S.era == 3:
@@ -1095,6 +1440,51 @@ func _chiudi_era() -> void:
 		return
 	S.era += 1
 	_inizia_era()
+
+## Armada: il più debole in mare perde, i primi due (tre nell'Era III) vincono; con gli spareggi delle regole
+func _conflitti_navali() -> void:
+	var era: int = int(S.era)
+	var forza := {}
+	for i in S.n:
+		forza[i] = forza_navale(i)
+	var tutti := range(S.n)
+	var valori := tutti.map(func(i): return forza[i])
+	if valori.min() == valori.max():
+		_log("Conflitti navali dell'Era %s: tutti pari, nessun segnalino." % ["", "I", "II", "III"][era])
+		return
+	var minimo: int = valori.min()
+	var sconfitti := tutti.filter(func(i): return forza[i] == minimo)
+	var t := []
+	for i in sconfitti:
+		if ha_eff(S.g[i], "fuga_navale"):
+			t.append("%s si sottrae al conflitto (Porto dimenticato)" % S.g[i].nome)
+			continue
+		S.g[i].navale.append(-era)
+		t.append("%s sconfitto (-%d)" % [S.g[i].nome, era])
+	# classifica dei vincitori fra chi non è stato sconfitto
+	var restanti := tutti.filter(func(i): return not sconfitti.has(i))
+	var gradi: Array = NAVALE_VITTORIA[era]
+	var posto := 0
+	var forze := restanti.map(func(i): return forza[i])
+	var distinti := []
+	for f in forze:
+		if not distinti.has(f):
+			distinti.append(f)
+	distinti.sort()
+	distinti.reverse()
+	for f in distinti:
+		if posto >= 3:
+			break
+		var chi := restanti.filter(func(i): return forza[i] == f)
+		# in caso di pari si prende il premio del posto successivo, e quello dopo scala
+		var premio_posto: int = posto + (1 if chi.size() > 1 else 0)
+		var premio: int = gradi[premio_posto] if premio_posto < 3 else 0
+		if premio > 0:
+			for i in chi:
+				S.g[i].navale.append(premio)
+				t.append("%s +%d" % [S.g[i].nome, premio])
+		posto += chi.size()
+	_log("Conflitti navali dell'Era %s: %s." % [["", "I", "II", "III"][era], "; ".join(t)])
 
 ## Babele: a fine era il Grande progetto riesce (tutte le pedine prese) o fallisce
 func _chiudi_progetto() -> void:
@@ -1243,9 +1633,11 @@ static func scienza_maschere(s: Dictionary, bonus: int, disp: Array, n: int) -> 
 ## Punti per categoria: militare, tesoro, meraviglia, civili, commercio, gilde, scienza, leader, totale
 func punti(i: int) -> Dictionary:
 	var g: Dictionary = S.g[i]
-	var p := {"mil": 0, "oro": 0, "mer": 0, "blu": 0, "giallo": 0, "viola": 0, "verde": 0, "bianco": 0, "nero": 0, "babel": 0}
+	var p := {"mil": 0, "oro": 0, "mer": 0, "blu": 0, "giallo": 0, "viola": 0, "verde": 0, "bianco": 0, "nero": 0, "babel": 0, "armada": 0}
 	for x in g.mil:
 		p.mil += x
+	for x in g.get("navale", []):
+		p.mil += int(x)
 	p.oro = int(g.monete) / 3 - int(g.get("debiti", 0))
 	if g.has("fatte"):
 		for f in g.fatte:
@@ -1260,13 +1652,19 @@ func punti(i: int) -> Dictionary:
 	for id in g.get("mummie", []):
 		p.mer += 2 * int(C[id].m)
 	var bonus_set := 0
+	var tetto: bool = S.get("esp", []).has("armada")
 	for id in g.carte:
 		var c: Dictionary = C[id]
 		var dove: String = c.col if c.col in ["blu", "giallo", "viola", "bianco", "nero"] else "blu"
+		var vc := 0
 		for e in c.eff:
-			p[dove] += _punti_eff(i, e)
+			vc += _punti_eff(i, e)
 			if e[0] == "pv_set" and e[1] == "sci":
 				bonus_set += int(e[2])
+		# Armada: ogni gilda vale al massimo 10 punti
+		if tetto and c.col == "viola":
+			vc = mini(vc, 10)
+		p[dove] += vc
 	# copie: Olimpia lato B copia la gilda migliore di un vicino, la Gilda delle cortigiane un leader
 	var copia := ""
 	var s := simboli(i)
@@ -1290,6 +1688,19 @@ func punti(i: int) -> Dictionary:
 					bonus_set += int(C[scelta].eff[0][2])
 				else:
 					p.viola += best
+	# Armada: simboli uguali a quello che si ha di più
+	for e in effetti(g):
+		if e[0] == "sci_frequente":
+			var best_k := "co"
+			var best_v := -1
+			for k in ["co", "in", "ta"]:
+				var t2 := s.duplicate()
+				t2[k] = int(t2[k]) + 1
+				var v2 := punti_scienza(t2, bonus_set)
+				if int(s[k]) >= maxi(int(s.co), maxi(int(s.in), int(s.ta))) and v2 > best_v:
+					best_v = v2
+					best_k = k
+			s[best_k] = int(s[best_k]) + 1
 	var masc := 0
 	for e in effetti(g):
 		if e[0] == "maschera":
@@ -1317,7 +1728,21 @@ func punti(i: int) -> Dictionary:
 				"pv_sci":
 					var ss := simboli(i)
 					p.babel += mini(ss.co, mini(ss.in, ss.ta)) * int(pr[1])
-	p.tot = p.mil + p.oro + p.mer + p.blu + p.giallo + p.viola + p.verde + p.bianco + p.nero + p.babel
+	# Armada: flotta blu, isole
+	if S.get("esp", []).has("armada"):
+		p.armada = PUNTI_BLU[int(g.navi[2])]
+		for id in g.isole:
+			for e in ISOLE[id].eff:
+				match e[0]:
+					"pv": p.armada += int(e[1])
+					"pv_livello": p.armada += livello(i) * int(e[1])
+					"pv_isole": p.armada += g.isole.size() * int(e[1])
+					"pv_arcobaleno":
+						var mx := 0
+						for col in COLORI + ["nero"]:
+							mx = maxi(mx, conta(i, col, ["io"]))
+						p.armada += mx
+	p.tot = p.mil + p.oro + p.mer + p.blu + p.giallo + p.viola + p.verde + p.bianco + p.nero + p.babel + p.armada
 	p.copia = copia
 	return p
 ## Punti di fine partita di un effetto
@@ -1328,6 +1753,7 @@ func _punti_eff(i: int, e: Array) -> int:
 		"pv_per": return conta(i, e[1], e[2]) * int(e[3])
 		"pv_monete": return int(g.monete) / int(e[1])
 		"pv_pietra": return pietre(g) * int(e[1])
+		"pv_livello": return livello(i) * int(e[1])
 		"pv_set":
 			match e[1]:
 				"rbv": return mini(conta(i, "rosso", ["io"]), mini(conta(i, "blu", ["io"]), conta(i, "verde", ["io"]))) * int(e[2])
@@ -1436,6 +1862,23 @@ static func testo_effetto(e: Array) -> String:
 		"bonus_banca": return "Quando prendi monete dalla banca ne ricevi %d in più (una volta per turno)." % e[1]
 		"nera_gratis": return "Una volta per era costruisci gratis una carta nera."
 		"semiramide": return "Da adesso ogni segnalino di sconfitta che prendi conta anche come uno scudo."
+		"nave_libera": return "Una tua flotta a scelta avanza di uno spazio, gratis."
+		"navi_diverse": return "%d tue flotte diverse avanzano di uno spazio, gratis." % e[1]
+		"nave": return "La flotta %s avanza di uno spazio, gratis." % NOMI_FLOTTE[int(e[1])]
+		"incursione": return "Incursione: a fine era combatti anche con il vicino del vicino a %s." % ("destra" if e[1] == "dx" else "sinistra")
+		"navale": return "%d %s." % [e[1], "scudo navale" if int(e[1]) == 1 else "scudi navali"]
+		"pirati": return "Pirati: tutti gli altri perdono una moneta per ogni loro livello commerciale."
+		"emporio_lontano": return "%s per turno compri una materia prima o un manufatto dal vicino del vicino a %s per 1 moneta." % ["Una volta" if int(e[2]) == 1 else "Due volte", "destra" if e[1] == "dx" else "sinistra"]
+		"pv_livello": return "A fine partita %d punti per ogni tuo livello commerciale." % e[1]
+		"isola": return "Prendi subito la prima isola di livello %d." % e[1]
+		"sci_frequente": return "Un simbolo scientifico in più, uguale a quello che hai di più."
+		"immune": return "Non perdi monete per le tasse e per i pirati."
+		"mer_libera": return "Le costruzioni navali con le fasi della meraviglia sono gratis e scegli tu la flotta."
+		"sconto_navale": return "Le costruzioni navali costano una risorsa in meno."
+		"fuga_navale": return "A fine era puoi non partecipare ai conflitti navali."
+		"moneta_navale": return "Ricevi %d moneta per ogni costruzione navale." % e[1]
+		"pv_arcobaleno": return "A fine partita 1 punto per ogni carta del colore che hai di più."
+		"pv_isole": return "A fine partita %d punti per ogni tua isola." % e[1]
 		"monete_vicini": return "Anche ognuno dei due vicini riceve %d monete." % e[1]
 		"debito_altri": return "Tutti gli altri giocatori pagano %d monete alla banca (o prendono debiti)." % e[1]
 		"diplomazia": return "Prendi un segnalino di diplomazia: al prossimo conflitto non partecipi e i tuoi vicini si affrontano fra loro."

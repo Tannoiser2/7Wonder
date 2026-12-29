@@ -16,6 +16,9 @@ func _init() -> void:
 	for id in Motore.PROGETTI:
 		var pr: Dictionary = Motore.PROGETTI[id]
 		P[id] = [pr.nome, pr.col, Motore.testo_costo(pr.r, int(pr.m)), Motore.testo_premio(pr.prem), Motore.testo_penalita(pr.pen)]
+	var I := {}
+	for id in Motore.ISOLE:
+		I[id] = [Motore.ISOLE[id].nome, " ".join(Motore.ISOLE[id].eff.map(func(e): return Motore.testo_effetto(e)))]
 	var f := FileAccess.open("res://assets/dati/testi.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"carte": C, "mer": M, "tessere": T, "progetti": P}))
+	f.store_string(JSON.stringify({"carte": C, "mer": M, "tessere": T, "progetti": P, "isole": I}))
 	quit()

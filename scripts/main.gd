@@ -260,7 +260,7 @@ func _prepara(q: String) -> void:
 						_prepara(modo), 200, 28, scelte.lati == D[k][1]), Rect2(40 + k * 214, by, 200, bh))
 			"esp":
 				# le espansioni attive sono i pulsanti scuri; se non stanno in una riga vanno su due
-				var D := [["Leaders", "leaders"], ["Cities", "cities"], ["Wonder Pack", "wonderpack"], ["Torre di Babele", "torre"], ["Grandi progetti", "progetti"]]
+				var D := [["Leaders", "leaders"], ["Cities", "cities"], ["Wonder Pack", "wonderpack"], ["Torre di Babele", "torre"], ["Grandi progetti", "progetti"], ["Armada", "armada"]]
 				var larg := []
 				var tot := 0.0
 				for z2 in D:
@@ -523,8 +523,24 @@ func _azione(tipo: int, k: int) -> void:
 	if not _mio_turno():
 		return
 	var d: Dictionary = mia.pend
-	if tipo in [5, 6, 7, 8, 9, 10]:
+	if tipo in [5, 6, 7, 8, 9, 10, 13, 14]:
 		_invia([k])
+		return
+	if tipo >= 500:
+		var o5: Dictionary = mia.opz[k]
+		var p5: Array = o5.ff[tipo - 500][3][0]
+		_invia([1, k, p5[0], p5[1], p5[2], tipo - 500, 0, 1])
+		return
+	if tipo == 400:
+		var p4: Array = mia.opz[k].cn[0]
+		_invia([0, k, p4[0], p4[1], p4[2], 0, 0, 1])
+		return
+	if tipo == 401:
+		var p6: Array = mia.opz[k].on[0]
+		_invia([3, k, p6[0], p6[1], p6[2], 0, 0, 1])
+		return
+	if tipo == 402:
+		_invia([2, k, 1])
 		return
 	if tipo >= 300:
 		var oc: Dictionary = mia.opz[k]
@@ -594,7 +610,7 @@ func _comando(q: String) -> void:
 			var pk: String = mia.get("pend", {}).get("k", "")
 			if tav.cons_mossa.size() > 1 and pk != "scarti":
 				tav.sel = tav.cons_mossa[1]
-			elif pk in ["draft", "recluta", "mummia", "babele"]:
+			elif pk in ["draft", "recluta", "mummia", "babele", "isola"]:
 				tav.sel = tav.cons_mossa[0]
 			suona("tocca")
 			_mostra()
@@ -1015,6 +1031,16 @@ func _finestra_citta(j: int) -> void:
 	var t2 := "{moneta} %d %s    {scudo} %d %s    {militare} %d %s militari" % [int(g.monete), "moneta" if int(g.monete) == 1 else "monete", int(g.scudi), "scudo" if int(g.scudi) == 1 else "scudi", pm, "punto" if absi(pm) == 1 else "punti"]
 	UI.metti(p, UI.ricco(t2, mw, 26), Rect2(36, y + 10, mw, 50))
 	UI.metti(p, UI.ricco("{punti} [b]%d punti[/b] se la partita finisse adesso" % int(g.ora), mw, 28), Rect2(36, y + 64, mw, 50))
+	if v.get("esp", []).has("armada"):
+		var N: Array = g.get("navi", [0, 0, 0, 0])
+		var ta := "[b]Flotte[/b]: rossa %d, gialla %d, blu %d, verde %d. Forza navale %d, livello commerciale %d." % [int(N[0]), int(N[1]), int(N[2]), int(N[3]), int(g.get("forza_navale", 0)), int(g.get("livello", 0))]
+		UI.metti(p, UI.ricco(ta, mw, 22), Rect2(36, y + 116, mw, 60))
+		var IS: Array = g.get("isole", [])
+		for k in IS.size():
+			var iw := minf(200.0, (mw - 10 * (IS.size() - 1)) / maxf(1, IS.size()))
+			var im2 := UI.quadro(UI.isola(IS[k]), Vector2(iw, iw * .645))
+			im2.position = Vector2(36 + k * (iw + 10), y + 180)
+			p.add_child(im2)
 	# le carte, divise per colore
 	var x0 := 36 + mw + 30
 	var aw := W - 60 - x0 - 30

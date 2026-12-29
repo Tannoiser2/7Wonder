@@ -3153,6 +3153,447 @@
 "gioc": [],
 "esp": "cities",
 "serve": "leaders"
+},
+"cantiere_navale": {
+"nome": "Cantiere navale",
+"en": "Shipyard",
+"era": 1,
+"col": "blu",
+"m": 0,
+"r": "",
+"eff": [
+[
+"nave_libera"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"scalo": {
+"nome": "Scalo di costruzione",
+"en": "Construction Yard",
+"era": 1,
+"col": "blu",
+"m": 0,
+"r": "",
+"eff": [
+[
+"nave_libera"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"approdo": {
+"nome": "Approdo",
+"en": "Dock",
+"era": 1,
+"col": "rosso",
+"m": 0,
+"r": "P",
+"eff": [
+[
+"scudi",
+1
+],
+[
+"incursione",
+"dx"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"difese_costiere": {
+"nome": "Difese costiere",
+"en": "Coastal Defenses",
+"era": 1,
+"col": "rosso",
+"m": 0,
+"r": "G",
+"eff": [
+[
+"navale",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"tesoro_pirati": {
+"nome": "Tesoro dei pirati",
+"en": "Pirate Cache",
+"era": 1,
+"col": "giallo",
+"m": 0,
+"r": "",
+"eff": [
+[
+"monete",
+3
+],
+[
+"pirati",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"emporio_oriente": {
+"nome": "Emporio d'Oriente",
+"en": "Eastern Emporium",
+"era": 1,
+"col": "giallo",
+"m": 0,
+"r": "L",
+"eff": [
+[
+"emporio_lontano",
+"dx",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"ufficio_esploratori": {
+"nome": "Ufficio degli esploratori",
+"en": "Explorer's Office",
+"era": 1,
+"col": "verde",
+"m": 0,
+"r": "C",
+"eff": [
+[
+"sci_frequente"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"accademia_timonieri": {
+"nome": "Accademia dei timonieri",
+"en": "Steersmen's Academy",
+"era": 1,
+"col": "verde",
+"m": 0,
+"r": "S",
+"eff": [
+[
+"isola",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"bacino": {
+"nome": "Bacino di carenaggio",
+"en": "Dry Dock",
+"era": 2,
+"col": "blu",
+"m": 0,
+"r": "OG",
+"eff": [
+[
+"nave_libera"
+],
+[
+"pv",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"rimessa": {
+"nome": "Rimessa",
+"en": "Hangar",
+"era": 2,
+"col": "blu",
+"m": 0,
+"r": "WWL",
+"eff": [
+[
+"nave_libera"
+],
+[
+"pv",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"banchina": {
+"nome": "Banchina",
+"en": "Quay",
+"era": 2,
+"col": "rosso",
+"m": 0,
+"r": "CGL",
+"eff": [
+[
+"scudi",
+2
+],
+[
+"incursione",
+"sx"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"porto_fortificato": {
+"nome": "Porto fortificato",
+"en": "Fortified Port",
+"era": 2,
+"col": "rosso",
+"m": 0,
+"r": "CP",
+"eff": [
+[
+"navale",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"covo_pirati": {
+"nome": "Covo dei pirati",
+"en": "Pirate Lair",
+"era": 2,
+"col": "giallo",
+"m": 0,
+"r": "",
+"eff": [
+[
+"monete",
+6
+],
+[
+"pirati",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"emporio_occidente": {
+"nome": "Emporio d'Occidente",
+"en": "Western Emporium",
+"era": 2,
+"col": "giallo",
+"m": 0,
+"r": "OP",
+"eff": [
+[
+"emporio_lontano",
+"sx",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"societa_navigatori": {
+"nome": "Società dei navigatori",
+"en": "Society of Navigators",
+"era": 2,
+"col": "verde",
+"m": 0,
+"r": "SOG",
+"eff": [
+[
+"sci_frequente"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"sala_mappe": {
+"nome": "Sala delle mappe",
+"en": "Map Room",
+"era": 2,
+"col": "verde",
+"m": 0,
+"r": "WC",
+"eff": [
+[
+"isola",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"capitaneria": {
+"nome": "Capitaneria",
+"en": "Captaincy",
+"era": 3,
+"col": "blu",
+"m": 0,
+"r": "SOWL",
+"eff": [
+[
+"nave_libera"
+],
+[
+"pv",
+4
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"ministero_marina": {
+"nome": "Ministero della marina",
+"en": "Naval Ministry",
+"era": 3,
+"col": "blu",
+"m": 0,
+"r": "SSCWP",
+"eff": [
+[
+"nave_libera"
+],
+[
+"pv",
+5
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"pontile": {
+"nome": "Pontile",
+"en": "Jetty",
+"era": 3,
+"col": "rosso",
+"m": 0,
+"r": "WWWPL",
+"eff": [
+[
+"scudi",
+3
+],
+[
+"incursione",
+"dx"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"fortificazioni_costiere": {
+"nome": "Fortificazioni costiere",
+"en": "Coastal Fortifications",
+"era": 3,
+"col": "rosso",
+"m": 0,
+"r": "SSCG",
+"eff": [
+[
+"navale",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"confraternita_pirati": {
+"nome": "Confraternita dei pirati",
+"en": "Pirate Brotherhood",
+"era": 3,
+"col": "giallo",
+"m": 0,
+"r": "WG",
+"eff": [
+[
+"pv",
+4
+],
+[
+"pirati",
+1
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"dogana": {
+"nome": "Dogana",
+"en": "Customs Office",
+"era": 3,
+"col": "giallo",
+"m": 0,
+"r": "OOSC",
+"eff": [
+[
+"pv_livello",
+2
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"circolo_capitani": {
+"nome": "Circolo dei capitani",
+"en": "Captain's Circle",
+"era": 3,
+"col": "verde",
+"m": 0,
+"r": "CCOSL",
+"eff": [
+[
+"sci_frequente"
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
+},
+"archivi_navali": {
+"nome": "Archivi navali",
+"en": "Naval Archives",
+"era": 3,
+"col": "verde",
+"m": 0,
+"r": "OOWP",
+"eff": [
+[
+"isola",
+3
+]
+],
+"da": [],
+"gioc": [],
+"esp": "armada"
 }
 },
 "meraviglie": {
@@ -4174,6 +4615,93 @@
 ],
 [
 "diplomazia"
+]
+]
+}
+]
+]
+},
+"siracusa": {
+"nome": "Siracusa",
+"en": "Siracusa",
+"ris": "G",
+"esp": "armada",
+"base": [
+[],
+[]
+],
+"lati": [
+[
+{
+"r": "OSS",
+"eff": [
+[
+"nave_libera"
+],
+[
+"navale",
+1
+]
+]
+},
+{
+"r": "LOO",
+"eff": [
+[
+"nave_libera"
+],
+[
+"pv",
+3
+]
+]
+},
+{
+"r": "PWW",
+"eff": [
+[
+"nave_libera"
+],
+[
+"scudi",
+1
+]
+]
+}
+],
+[
+{
+"r": "OC",
+"eff": [
+[
+"monete",
+6
+],
+[
+"pirati",
+1
+]
+]
+},
+{
+"r": "WSS",
+"eff": [
+[
+"navi_diverse",
+2
+]
+]
+},
+{
+"r": "LWW",
+"eff": [
+[
+"scudi",
+1
+],
+[
+"navale",
+1
 ]
 ]
 }

@@ -275,6 +275,12 @@ func _citta(r: Rect2, j: int, compatta: bool) -> void:
 	_intestazione(Rect2(r.position + Vector2(4, 4), Vector2(r.size.x - 8, hh)), j)
 	var y0 := r.position.y + hh + 8
 	var avail := Rect2(r.position.x + 6, y0, r.size.x - 12, r.end.y - y0 - 6)
+	# Armada: il cantiere navale a destra, con le quattro flotte
+	if v.get("esp", []).has("armada"):
+		var cw := minf(avail.size.y * .462, avail.size.x * .2)
+		var dq := Rect2(avail.end.x - cw, avail.position.y + (avail.size.y - cw / .462) / 2, cw, cw / .462)
+		_cantiere(dq, g)
+		avail.size.x -= cw + 8
 	if compatta and avail.size.x / avail.size.y > 1.75:
 		var bh := minf(avail.size.y * .62, avail.size.x * .44 / RM)
 		var bw := bh * RM
@@ -303,6 +309,27 @@ func _citta(r: Rect2, j: int, compatta: bool) -> void:
 		draw_style_box(UI.foglio(16, 0, Color.WHITE, UI.NOTTE, 2), q)
 		UI.scrivi(self, q.position + Vector2(15, 28), t, px, UI.INCHIOSTRO, null, Color(0, 0, 0, 0), w - 30)
 
+const NAVI_X := [.09, .35, .60, .855]
+const NAVI_Y := [.89, .76, .62, .48, .345, .205, .07]
+const NAVI_COL := [Color(.82, .16, .12), Color(.95, .76, .15), Color(.15, .42, .80), Color(.18, .62, .24)]
+func _cantiere(r: Rect2, g: Dictionary) -> void:
+	draw_texture_rect(UI.cantiere(int(g.get("cantiere", 0))), r, false)
+	draw_rect(r, Color(UI.NOTTE, .9), false, 2)
+	var N: Array = g.get("navi", [0, 0, 0, 0])
+	for c in 4:
+		var p := Vector2(r.position.x + r.size.x * NAVI_X[c], r.position.y + r.size.y * NAVI_Y[clampi(int(N[c]), 0, 6)])
+		var w := r.size.x * .13
+		var q := Rect2(p.x - w / 2, p.y - w * .55, w, w * 1.1)
+		draw_style_box(UI.riquadro(NAVI_COL[c], Color.WHITE, maxf(1.0, w * .1), w * .25, 0), q)
+	# isole scoperte e forza navale
+	var isole: Array = g.get("isole", [])
+	var t := "Forza %d" % int(g.get("forza_navale", 0))
+	if isole.size() > 0:
+		t += " · isole %d" % isole.size()
+	var px := int(clampf(r.size.x * .14, 11, 18))
+	var tw := UI.larghezza(t, px)
+	draw_rect(Rect2(r.position.x, r.end.y - px - 8, r.size.x, px + 8), Color(UI.NOTTE, .8))
+	UI.scrivi(self, Vector2(r.get_center().x - tw / 2, r.end.y - 5), t, px, UI.PAPIRO)
 func _intestazione(r: Rect2, j: int) -> void:
 	var g: Dictionary = v.g[j]
 	var col: Color = UI.COLORI[int(g.col) % UI.COLORI.size()]
@@ -526,6 +553,10 @@ func _informazioni(r: Rect2) -> void:
 		t = "Alicarnasso: scegli una carta dagli scarti da costruire gratis."
 	elif pend != null and pend.k == "settima":
 		t = "Babilonia: puoi giocare anche l'ultima carta."
+	elif pend != null and pend.k == "nave":
+		t = "Armada: scegli la flotta che avanza di uno spazio, gratis."
+	elif pend != null and pend.k == "isola":
+		t = "Armada: la tua flotta verde esplora. Scegli l'isola da tenere."
 	elif pend != null and pend.k == "babele":
 		t = "Torre di Babele: scegli la tessera da tenere; le altre passano al vicino di sinistra. Alla fine ne avrai tre."
 	elif pend != null and pend.k == "mummia":
@@ -624,6 +655,41 @@ func _mano(r: Rect2) -> void:
 		var b2 := Rect2(r.get_center().x - 130, r.end.y - 48, 260, 44)
 		_pulsante(b2, "Annulla", 22, false, b2.has_point(_mouse))
 		_zona(b2, "azione", [12, 0])
+		return
+	if pend != null and pend.k == "nave":
+		var usate: Array = mia.get("navi_usate", [])
+		var N: Array = mia_g().get("navi", [0, 0, 0, 0])
+		var t3 := "Quale flotta fai avanzare di uno spazio, gratis?"
+		UI.scrivi(self, Vector2(r.get_center().x - UI.larghezza(t3, 28) / 2, r.position.y + 40), t3, 28, UI.ORO_CHIARO, null, UI.NOTTE)
+		var bw := 260.0
+		var x3 := r.get_center().x - (4 * (bw + 16) - 16) / 2
+		for c in 4:
+			var b := Rect2(x3 + c * (bw + 16), r.position.y + 80, bw, 70)
+			var ok: bool = int(N[c]) < 6 and not usate.has(c)
+			draw_style_box(UI.riquadro(NAVI_COL[c] if ok else Color(.3, .3, .3), Color.WHITE if b.has_point(_mouse) and ok else UI.NOTTE, 3, 12, 0), b)
+			var tt := "Flotta %s (%d)" % [Motore.NOMI_FLOTTE[c], int(N[c])]
+			UI.scrivi(self, Vector2(b.get_center().x - UI.larghezza(tt, 24, UI.font_titoli) / 2, b.get_center().y + 9), tt, 24, Color.WHITE, UI.font_titoli, UI.NOTTE)
+			if ok:
+				_zona(b, "azione", [13, c])
+		return
+	if pend != null and pend.k == "isola":
+		var IS: Array = mia.get("isola_scelta", [])
+		var iw := minf((r.size.x - 60) / maxf(1, IS.size()) - 16, 360.0)
+		var ih := iw * 0.645
+		var x4 := r.get_center().x - (IS.size() * (iw + 16) - 16) / 2
+		UI.scrivi(self, Vector2(r.get_center().x - UI.larghezza("Scegli l'isola da scoprire", 26) / 2, r.position.y + 26), "Scegli l'isola da scoprire", 26, UI.ORO_CHIARO, null, UI.NOTTE)
+		for k in IS.size():
+			var q := Rect2(x4 + k * (iw + 16), r.position.y + 44, iw, ih)
+			if k == sel:
+				draw_rect(q.grow(5), UI.ORO_CHIARO, false, 5)
+			draw_texture_rect(UI.isola(IS[k]), q, false)
+			_zona(q, "mano", k)
+		if sel >= 0 and sel < IS.size():
+			var tx := " ".join(Motore.ISOLE[IS[sel]].eff.map(func(e): return Motore.testo_effetto(e)))
+			UI.scrivi(self, Vector2(r.get_center().x - UI.larghezza(tx, 22) / 2, minf(r.position.y + 44 + ih + 30, r.end.y - 58)), tx, 22, UI.PAPIRO, null, UI.NOTTE)
+			var b2 := Rect2(r.get_center().x - 200, r.end.y - 48, 400, 46)
+			_pulsante(b2, "Scopri questa isola", 24, true, b2.has_point(_mouse))
+			_zona(b2, "azione", [14, sel])
 		return
 	if pend != null and pend.k == "babele":
 		var TM: Array = mia.get("tess_mano", [])
@@ -749,6 +815,11 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 			B.append([_testo_paga("Costruisci", p, int(o.m)), [0, k], true])
 		if o.get("o", false):
 			B.append(["Costruisci gratis (Caligola)" if Motore.C[id].col == "nero" else "Costruisci gratis (Olimpia)", [3, k], true])
+	if o.get("cn", []).size() > 0:
+		var fl: int = Motore.FLOTTE.find(Motore.C[id].col)
+		B.append([_testo_paga("Costruisci e flotta %s" % Motore.NOMI_FLOTTE[fl], o.cn[0], int(o.get("nm", 0))), [400, k], true])
+	if o.get("on", []).size() > 0:
+		B.append([_testo_paga("Gratis e flotta %s" % Motore.NOMI_FLOTTE[Motore.FLOTTE.find(Motore.C[id].col)], o.on[0], int(o.get("onm", 0))), [401, k], true])
 	if o.get("cp", []).size() > 0:
 		var PR: Dictionary = Motore.PROGETTI[str(v.progetto)]
 		B.append([_testo_paga("Costruisci e partecipa: %s" % PR.nome, o.cp[0], int(o.get("cm", 0))), [300, k], true])
@@ -764,7 +835,13 @@ func _azioni(q: Rect2, k: int, o: Dictionary) -> void:
 			elif FF.size() > 1:
 				et = "Fase %d della meraviglia" % (int(ff[0]) + 1)
 			B.append([_testo_paga(et, ff[1][0], 0), [100 + q2, k], false])
+			if ff.size() > 3 and (ff[3] as Array).size() > 0:
+				var flm: int = int(Motore.CANTIERI[int(mia_g().get("cantiere", 0))].mer)
+				var et2 := "Fase e flotta %s" % Motore.NOMI_FLOTTE[flm] if FF.size() == 1 else "Fase %d e flotta %s" % [int(ff[0]) + 1, Motore.NOMI_FLOTTE[flm]]
+				B.append([_testo_paga(et2, ff[3][0], int(ff[4])), [500 + q2, k], false])
 		B.append(["Vendi: +3 monete", [2, k], false])
+		if v.get("esp", []).has("armada") and int(mia_g().get("navi", [0, 0, 0, 0])[1]) < 6:
+			B.append(["Scarta: flotta gialla avanza", [402, k], false])
 		var TT: Array = mia.get("tessere", [])
 		if pk != "capo" and TT.size() > 0:
 			B.append(["Tessera della torre", [200, k], false])

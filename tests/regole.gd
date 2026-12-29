@@ -23,6 +23,8 @@ func _init() -> void:
 			_partita_casuale(n, k % 2 == 1, ["cities"], true)
 			_partita_casuale(n, k % 2 == 0, ["leaders", "cities", "wonderpack"], true)
 			_partita_casuale(n, k % 2 == 1, ["torre", "progetti"])
+			_partita_casuale(n, k % 2 == 0, ["armada"])
+			_partita_casuale(n, k % 2 == 1, ["leaders", "cities", "armada", "torre", "progetti", "wonderpack"], true)
 			_partita_casuale(n, k % 2 == 0, ["leaders", "cities", "wonderpack", "torre", "progetti"], true)
 	print("tempo %d ms" % (Time.get_ticks_msec() - t0))
 	print("errori: %d" % errori)
@@ -39,6 +41,8 @@ func _partita_casuale(n: int, lato_b: bool, esp: Array, nuove := false) -> void:
 		var M := ["muraglia", "manneken", "stonehenge"] if esp.has("wonderpack") else []
 		if esp.has("cities"):
 			M += ["petra", "bisanzio"]
+		if esp.has("armada"):
+			M += ["siracusa"]
 		if esp.has("leaders") and esp.has("wonderpack"):
 			M.append("abusimbel")
 		M.shuffle()
