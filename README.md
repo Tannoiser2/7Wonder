@@ -11,15 +11,16 @@ Si gioca su https://tannoiser2.github.io/7Wonder/
 - **Leaders**: 36 leader, 4 gilde nuove, la meraviglia di Roma (lati A e B), la scelta iniziale dei leader e il turno dei leader a ogni era. Si attiva nella preparazione, alla voce *Espansioni*.
 - **Cities**: 27 carte nere (8 carte a testa e 7 turni per era), debiti, diplomazia, spie, 3 gilde, 6 leader, Petra e Bisanzio.
 - **Wonder Pack**: la Grande Muraglia (fasi in qualsiasi ordine), Abu Simbel (con Leaders), Stonehenge e il Manneken Pis.
+- **Babel**: la Torre di Babele (24 tessere che cambiano le regole per tutti) e i 15 Grandi progetti, attivabili anche separatamente.
 - **Contro la IA**: da 2 a 6 avversari, tre livelli (facile, normale, esperto).
 - **Tavolo sulla TV**: la TV mostra il tavolo; ognuno gioca dal telefono inquadrando il QR code. I posti vuoti si danno alla IA.
 - **Online** con salvataggio su Firebase (progetto condiviso della ludoteca, radice `settemeraviglie/rooms`).
-- **Tutorial** con la prima era guidata turno per turno e **regolamento illustrato** completo (Leaders, Cities e Wonder Pack compresi).
+- **Tutorial** con la prima era guidata turno per turno e **regolamento illustrato** completo (tutte le espansioni comprese).
 - Replay continuo, foglio dei punti finale, diario, consiglio della IA, **LOG della partita** scaricabile per addestrare la IA.
 
 ## Non ancora inclusi
 
-Babel e Armada (il materiale è nel modulo TTS). Le Game Wonders sono escluse per scelta.
+Armada (il materiale è nel modulo TTS). Le Game Wonders sono escluse per scelta.
 
 ## Struttura
 
