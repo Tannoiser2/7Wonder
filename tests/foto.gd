@@ -59,6 +59,32 @@ func _giro(a: Array) -> void:
 			await scatta("menu")
 			main._prepara("ia")
 			await scatta("prepara")
+		"posti":
+			main.scelte.posti = main._posti_predefiniti()
+			main.scelte.posti[2].tipo = "umano"
+			main.scelte.posti[4].tipo = "ia"
+			main.scelte.posti[4].liv = 3
+			main._prepara_posti()
+			await scatta("posti")
+			main.modo = "ia"
+			main._avvia_partita()
+			await scatta("sipario")
+			main._confermato = "io"
+			main._chiudi_finestra()
+			main._aggiorna()
+			await scatta("sipario_dopo")
+			for x in main.scelte.posti:
+				if x.tipo == "umano":
+					x.tipo = "ia"
+			main.modo = "ia"
+			main._avvia_partita()
+			for k in 40:
+				for i in main.m.S.n:
+					if main.m.S.g[i].pend != null:
+						main.m.rispondi(i, IA.scegli(main.m, i))
+						break
+			main._cambiato()
+			await scatta("soloia")
 		"gioco":
 			main.modo = "ia"
 			main._avvia_partita()
